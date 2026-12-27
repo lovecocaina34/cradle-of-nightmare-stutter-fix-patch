@@ -13,3 +13,12 @@ otherwise, follow the steps in [READMEAI](READMEAI.md).
 
 **Side nothes:**
 
+If you find any bugs then feedback is always welcome,
+
+Though what I'd highly recommend you do if you have a coding agent: Use this patch as a base then tell the agent the specific problem and he will fix it on the spot (probably:P) 
+
+In the case the game gets a steam update, I have no idea if this patch will still work, again just tell claude to update the patch and he will do magic.
+
+**Unimportant thoughts:**
+
+I am not a developer! that's why it feels weird being able to make something like a repo on github and posting it for other people, if you have access to AI you can genuinely do anything you want.
