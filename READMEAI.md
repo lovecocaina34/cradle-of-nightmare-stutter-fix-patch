@@ -12,7 +12,7 @@ This is a **beta** patch, not an official release. It does not contain the game,
 - Compatibility fixes for the language selector, obsolete fullscreen/F12 hooks, and zero-sized bitmaps.
 - The missing party step-counter writer, which previously caused recurring script exceptions. The existing event scripts are left intact.
 - Removes zero-reference animation entries only after the original animation bitmap has already been disposed (experimental).
-- Optional local 16-bit PCM conversion of the ten 24/32-bit WAV sound effects. No audio is downloaded or distributed.
+- Built-in local 16-bit PCM conversion of the ten high-bit-depth WAV sound effects, enabled by default. No FFmpeg or other external audio tools are required, and no audio is downloaded or distributed.
 - Preserves the game's original Steam API integration. Steam playtime and an actual achievement unlock have been observed on the test build; the overlay rendered when launched from Steam using the launch option below.
 
 The installer validates the original SHA-256 and applies only six exact script edits. Additional Ruby compatibility hooks are separate files. The original Steam folder is never patched in place.
@@ -22,8 +22,7 @@ The installer validates the original SHA-256 and applies only six exact script e
 1. A legitimate Steam installation of the **English 3.0.0** game. Other releases, languages, and modified script archives are not supported. The original `Data/Scripts.rvdata2` must have SHA-256 `87f622f241e532b536387cadafd53cfcbb7085732b13b57db4627c0e2a13cf52`.
 2. [PowerShell 7](https://github.com/PowerShell/PowerShell/releases) (`pwsh`) on Windows.
 3. Download and extract the **Windows i686 (32-bit)** mkxp-z build yourself from the [official mkxp-z GitHub Actions](https://github.com/mkxp-z/mkxp-z/actions). The tested build is [mkxp-z.windows.cross.i686.dev-a8f9d9e](https://github.com/mkxp-z/mkxp-z/actions/runs/44971132051/artifacts/14737077062) from [workflow run 44971132051](https://github.com/mkxp-z/mkxp-z/actions/runs/44971132051); GitHub may require a free signed-in account to download an artifact. Extract the full artifact, including `mkxp-z.i686.exe`, `stdlib` and `scripts/preload`. Tested executable SHA-256: `233170c03b2c3b3e31b644ecfbe1a528e9a956bb6a82d283899d7e45fcd10695`. The 32-bit runtime is necessary for the original 32-bit Steam API. An explicit `-AllowUntestedRuntime` flag permits other i686 builds at your own risk if the artifact has expired.
-4. [FFmpeg](https://ffmpeg.org/download.html) on PATH for local WAV normalization; use `-SkipAudioFix` if you do not want to install FFmpeg.
-5. At least 3 GB of free disk space for a separate copy of the game, and a Steam account that owns the game.
+4. At least 3 GB of free disk space for a separate copy of the game, and a Steam account that owns the game.
 
 ## Installation
 
@@ -48,6 +47,8 @@ If verification succeeds, install a separate copy:
 ```
 
 Use `-FreshSaves` to start without copying the existing Steam installation's local Save folder. Otherwise the installer copies those saves into the separate directory; thereafter the two installations have **separate save files**. Steam Cloud may not synchronize the separate save directory. Back up saves manually when switching builds. No files in the installed Steam game or its original save folder are overwritten.
+
+The installer automatically converts incompatible integer PCM WAV sound effects to 16-bit PCM, preserving channel count, sample rate and duration. This reduces bit depth and removes unneeded WAV metadata; no FFmpeg installation is necessary. Use `-SkipAudioFix` only if you knowingly want to leave those files unconverted.
 
 The installer prints the appropriate Steam launch option. If you want the more conservative build without experimental sprite culling and animation cleanup, add `-DisableExperimentalFixes`. If installation fails, investigate the error and choose a fresh destination; the source game remains untouched.
 
