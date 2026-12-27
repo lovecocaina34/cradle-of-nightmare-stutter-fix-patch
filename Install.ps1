@@ -189,8 +189,43 @@ function Read-WaveFormat([string]$Path){
  $s=[IO.File]::OpenRead($Path);$r=[IO.BinaryReader]::new($s)
  try {
   if([Text.Encoding]::ASCII.GetString($r.ReadBytes(4)) -ne 'RIFF'){return};$null=$r.ReadUInt32();if([Text.Encoding]::ASCII.GetString($r.ReadBytes(4)) -ne 'WAVE'){return}
-  while($s.Position+8 -le $s.Length){$tag=[Text.Encoding]::ASCII.GetString($r.ReadBytes(4));$size=$r.ReadUInt32();$start=$s.Position;if($tag -eq 'fmt ' -and $size -ge 16){$fmt=$r.ReadUInt16();$channels=$r.ReadUInt16();$rate=$r.ReadUInt32();$null=$r.ReadUInt32();$null=$r.ReadUInt16();$bits=$r.ReadUInt16();return [pscustomobject]@{Format=$fmt;Channels=$channels;Rate=$rate;Bits=$bits}};$s.Position=$start+$size+($size%2)}
+  $format=$null;$dataOffset=-1L;$dataBytes=0L
+  while($s.Position+8 -le $s.Length){
+   $tag=[Text.Encoding]::ASCII.GetString($r.ReadBytes(4));$size=[long]$r.ReadUInt32();$start=$s.Position;$end=$start+$size
+   if($end -gt $s.Length){throw "Truncated WAV chunk in $Path"}
+   if($tag -eq 'fmt ' -and $size -ge 16 -and !$format){
+    $fmt=$r.ReadUInt16();$channels=$r.ReadUInt16();$rate=$r.ReadUInt32();$null=$r.ReadUInt32();$block=$r.ReadUInt16();$bits=$r.ReadUInt16();$isPcm=$fmt -eq 1
+    if($fmt -eq 65534 -and $size -ge 40){
+     $extra=$r.ReadUInt16();$valid=$r.ReadUInt16();$null=$r.ReadUInt32();$subtype=[Guid]::new($r.ReadBytes(16))
+     $isPcm=$extra -ge 22 -and $valid -gt 0 -and $valid -le $bits -and $subtype -eq [Guid]'00000001-0000-0010-8000-00aa00389b71'
+    }
+    $format=[pscustomobject]@{Format=$fmt;IsPcm=$isPcm;Channels=$channels;Rate=$rate;Bits=$bits;Block=$block}
+   }elseif($tag -eq 'data' -and $dataOffset -lt 0){$dataOffset=$start;$dataBytes=$size}
+   $s.Position=$end+($size%2)
+  }
+  if($format){$format|Add-Member -NotePropertyName DataOffset -NotePropertyValue $dataOffset;$format|Add-Member -NotePropertyName DataBytes -NotePropertyValue $dataBytes;return $format}
  }finally{$r.Dispose();$s.Dispose()}
+}
+function Convert-WavePcm16([string]$Source,[string]$Output){
+ # Convert signed, little-endian integer PCM by retaining its most significant 16 bits.
+ # This preserves every frame, channel and sample rate; no resampling or external programs.
+ $before=Read-WaveFormat $Source
+ if(!$before -or !$before.IsPcm -or $before.Bits -notin 24,32 -or $before.Channels -lt 1 -or $before.Rate -lt 1 -or $before.DataOffset -lt 0){throw "Unsupported PCM WAV: $Source"}
+ $stride=[int]($before.Bits/8);$block16=[int]$before.Channels*2
+ if($before.Block -ne $stride*$before.Channels -or $before.DataBytes%$before.Block -ne 0 -or $before.DataBytes -gt [int]::MaxValue){throw "Invalid WAV frame layout: $Source"}
+ $length16=[int]($before.DataBytes/$stride*2)
+ $s=[IO.File]::OpenRead($Source);$reader=[IO.BinaryReader]::new($s)
+ try{$s.Position=$before.DataOffset;$inputBytes=$reader.ReadBytes([int]$before.DataBytes);if($inputBytes.Length -ne $before.DataBytes){throw "Truncated PCM samples: $Source"}}finally{$reader.Dispose();$s.Dispose()}
+ $pcm=[byte[]]::new($length16);$j=0
+ for($i=$stride-2;$i -lt $inputBytes.Length;$i+=$stride){$pcm[$j]=$inputBytes[$i];$pcm[$j+1]=$inputBytes[$i+1];$j+=2}
+ $s=[IO.File]::Open($Output,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write);$writer=[IO.BinaryWriter]::new($s)
+ try{
+  $writer.Write([Text.Encoding]::ASCII.GetBytes('RIFF'));$writer.Write([uint32](36+$length16));$writer.Write([Text.Encoding]::ASCII.GetBytes('WAVE'))
+  $writer.Write([Text.Encoding]::ASCII.GetBytes('fmt '));$writer.Write([uint32]16);$writer.Write([uint16]1);$writer.Write([uint16]$before.Channels);$writer.Write([uint32]$before.Rate);$writer.Write([uint32]($before.Rate*$block16));$writer.Write([uint16]$block16);$writer.Write([uint16]16)
+  $writer.Write([Text.Encoding]::ASCII.GetBytes('data'));$writer.Write([uint32]$length16);$writer.Write($pcm)
+ }finally{$writer.Dispose();$s.Dispose()}
+ $after=Read-WaveFormat $Output
+ if(!$after -or !$after.IsPcm -or $after.Format -ne 1 -or $after.Bits -ne 16 -or $after.Channels -ne $before.Channels -or $after.Rate -ne $before.Rate -or $after.Block -ne $block16 -or $after.DataBytes -ne $length16 -or $after.DataBytes/$after.Block -ne $before.DataBytes/$before.Block){throw "Unexpected PCM conversion: $Source"}
 }
 $game=Resolve-Dir $GameRoot
 if(!(Test-Path -LiteralPath (Join-Path $game 'Data\Scripts.rvdata2'))){$game=Resolve-Dir (Join-Path $game 'en_us')};$gameParent=Split-Path -Parent $game
@@ -201,14 +236,13 @@ if((Get-FileHash -LiteralPath $archive).Hash -ne $gameHash){throw 'Unsupported s
 if((Get-FileHash -LiteralPath $exe).Hash -ne $runtimeHash -and !$AllowUntestedRuntime){throw 'Unrecognized mkxp-z build. Download the tested i686 build or explicitly pass -AllowUntestedRuntime.'}
 $rawExe=[IO.File]::ReadAllBytes($exe);$pe=[BitConverter]::ToInt32($rawExe,60);if($pe -lt 0 -or $pe+6 -gt $rawExe.Length -or [BitConverter]::ToUInt16($rawExe,$pe+4) -ne 0x14c){throw 'A 32-bit Windows mkxp-z executable is required.'}
 $patched=Patch-Archive ([IO.File]::ReadAllBytes($archive))
-$audio=@(Get-ChildItem -LiteralPath (Join-Path $game 'Audio\SE') -File -Recurse -Filter '*.wav'|Where-Object {$f=Read-WaveFormat $_.FullName;$f -and $f.Format -in 1,65534 -and $f.Bits -in 24,32})
+$audio=@(Get-ChildItem -LiteralPath (Join-Path $game 'Audio\SE') -File -Recurse -Filter '*.wav'|Where-Object {$f=Read-WaveFormat $_.FullName;$f -and $f.IsPcm -and $f.Bits -in 24,32})
 Write-Host "Verified 413 scripts; six expected modifications. Patched archive SHA256: $(Hash-Bytes $patched)"
 Write-Host "24/32-bit WAV sound effects found: $($audio.Count)"
 if($VerifyOnly){Write-Host 'Verification complete: no game files written.';return}
 if([string]::IsNullOrWhiteSpace($Destination)){throw 'Specify a new separate Destination directory.'};$dest=[IO.Path]::GetFullPath($Destination)
 if((Is-Within $dest $gameParent) -or (Is-Within $gameParent $dest) -or (Is-Within $dest $runtime) -or (Is-Within $runtime $dest)){throw 'Destination must be outside and separate from game and runtime directories.'}
 if(Test-Path -LiteralPath $dest){throw 'Destination already exists. Choose a new directory; nothing will be overwritten.'}
-$ffmpeg=$null;if(!$SkipAudioFix -and $audio.Count){$ffmpeg=Get-Command ffmpeg -CommandType Application -ErrorAction SilentlyContinue;if(!$ffmpeg){throw 'Install FFmpeg on PATH or explicitly pass -SkipAudioFix.'}}
 $target=Join-Path $dest 'en_us';New-Item -ItemType Directory -Path $target -Force|Out-Null
 Write-Host 'Copying your local game into a separate directory...'
 Get-ChildItem -LiteralPath $game -Directory -Force|ForEach-Object {Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse}
@@ -419,7 +453,7 @@ end
 '@ | Set-Content -LiteralPath (Join-Path $target 'scripts\preload\cradle_steam_probe.rb') -Encoding utf8NoBOM
 $config=@{syncToRefreshrate=$false;preloadScript=@('scripts/preload/cradle_diagnostic.rb','scripts/preload/ruby_classic_wrap.rb','scripts/preload/mkxp_wrap.rb','scripts/preload/win32_wrap.rb');anyAltToggleFS=$true;enableReset=$false;displayFPS=$true;rgssVersion=3;useScriptNames=$true;fixedFramerate=0;dataPathApp='mkxp-steam';dataPathOrg='CradleSmoothPatch';execName='Game';vsync=$true;gameFolder='.';postloadScript=@('scripts/preload/cradle_steam_probe.rb','scripts/preload/cradle_performance.rb');renderer=4;windowTitle='Cradle of Nightmare - Smooth Patch';frameSkip=$false;smoothScaling=2;smoothScalingDown=1;bitmapSmoothScaling=1;bitmapSmoothScalingDown=1}
 $mode='both';if($DisableExperimentalFixes){$mode='steps'}else{$config.postloadScript+=@('scripts/preload/cradle_animation_cleanup.rb')};Set-Content -LiteralPath (Join-Path $target 'cradle-performance-mode.txt') -Value $mode -Encoding ascii;$config|ConvertTo-Json -Depth 10|Set-Content -LiteralPath (Join-Path $target 'mkxp.json') -Encoding utf8NoBOM
-if($ffmpeg){foreach($source in $audio){$relative=[IO.Path]::GetRelativePath($game,$source.FullName);$file=Join-Path $target $relative;$pcm="$file.pcm16.wav";$before=Read-WaveFormat $file;Write-Host "Normalizing $relative";& $ffmpeg.Source -nostdin -v error -y -i $file -map 0:a:0 -c:a pcm_s16le $pcm;if($LASTEXITCODE -ne 0){throw "FFmpeg failed for $relative; original Steam file is untouched."};$after=Read-WaveFormat $pcm;if(!$after -or $after.Bits -ne 16 -or $after.Channels -ne $before.Channels -or $after.Rate -ne $before.Rate){throw "Unexpected WAV conversion for $relative"};Move-Item -LiteralPath $pcm -Destination $file -Force}}
+if(!$SkipAudioFix){foreach($source in $audio){$relative=[IO.Path]::GetRelativePath($game,$source.FullName);$file=Join-Path $target $relative;$pcm="$file.pcm16.wav";Write-Host "Normalizing $relative";Convert-WavePcm16 $file $pcm;Move-Item -LiteralPath $pcm -Destination $file -Force};Write-Host "Normalized $($audio.Count) WAV sound effects using built-in PCM conversion."}
 Write-Host "Installed into: $target"
 Write-Host 'In Steam > Cradle of Nightmare > Properties > General > Launch Options, paste:'
 Write-Host ('"'+(Join-Path $target 'Game.exe')+'" %command%')
