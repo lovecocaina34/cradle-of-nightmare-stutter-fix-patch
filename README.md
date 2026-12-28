@@ -8,10 +8,11 @@ otherwise, follow the steps in [READMEAI](READMEAI.md).
 
 **Features:**
 - Fixes the unbearable lag and fps stutters
+- Fixes overtime lag accumulation from cache
 - Fixes the resolution switching, making the game behave like a modern window
 - Fixes steam overlay
 
-**Side nothes:**
+**Side notes:**
 
 If you find any bugs then feedback is always welcome,
 
