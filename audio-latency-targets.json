@@ -1,0 +1,386 @@
+[
+  {
+    "sourceAsset": "Audio/SE/笑MBJH_SE_Laughter_boy1.ogg",
+    "targetAsset": "Audio/SE/笑MBJH_SE_Laughter_boy1.wav",
+    "sourceSHA256": "921960baea19d9e7563ae73bf2a4751ea0be73021723134147e8110a7271d2c4",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 1016420
+  },
+  {
+    "sourceAsset": "Audio/SE/斩 (12).ogg",
+    "targetAsset": "Audio/SE/斩 (12).wav",
+    "sourceSHA256": "cb6f6ba30525a9a055e42e9002e593fe381879ad6e23087784158456bb893d82",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 443416
+  },
+  {
+    "sourceAsset": "Audio/SE/HSPC_SE_Blood_splash3.ogg",
+    "targetAsset": "Audio/SE/HSPC_SE_Blood_splash3.wav",
+    "sourceSHA256": "b8c2ae14f903679ddc2da655f7d670a50ef579f758c4d8fe2cd3d1213edf00f3",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 236024
+  },
+  {
+    "sourceAsset": "Audio/SE/VD_盾で攻撃を防ぐ_01s.ogg",
+    "targetAsset": "Audio/SE/VD_盾で攻撃を防ぐ_01s.wav",
+    "sourceSHA256": "8d1de0e6756490ea9903c19efab01b6ed4749d8af601b34246dcbafbbb1056a2",
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "pcmBytes": 268612
+  },
+  {
+    "sourceAsset": "Audio/SE/VD_バリアで敵の攻撃魔法を弾く_10.ogg",
+    "targetAsset": "Audio/SE/VD_バリアで敵の攻撃魔法を弾く_10.wav",
+    "sourceSHA256": "c16c8d803eb1c5702cb64ec00ce1b9e48ae357cd1aad672add0de7c916aa6b74",
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "pcmBytes": 212456
+  },
+  {
+    "sourceAsset": "Audio/SE/斩 (9).ogg",
+    "targetAsset": "Audio/SE/斩 (9).wav",
+    "sourceSHA256": "d33d62144dc5bc342903338be506b856c39d2b27ebcd075b7fc045c2101b2bfb",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 227792
+  },
+  {
+    "sourceAsset": "Audio/SE/金属.ogg",
+    "targetAsset": "Audio/SE/金属.wav",
+    "sourceSHA256": "d52c6b099a8e38f6bb3f3824eef1f31a8a38033ead54190bc31563c8aae68d79",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 258272
+  },
+  {
+    "sourceAsset": "Audio/SE/VD_バリアで敵の攻撃魔法を弾く_06.ogg",
+    "targetAsset": "Audio/SE/VD_バリアで敵の攻撃魔法を弾く_06.wav",
+    "sourceSHA256": "d6212ec6e562c436df45d020d9b3702ec551302e1a936681560c9abf42e4a65b",
+    "sourceRate": 48000,
+    "sourceChannels": 2,
+    "pcmBytes": 178372
+  },
+  {
+    "sourceAsset": "Audio/SE/冰2.ogg",
+    "targetAsset": "Audio/SE/冰2.wav",
+    "sourceSHA256": "50c307545a9505e9ec53b3daa1b3e887bb7bd28a1e907711100899c0441d2d7b",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 183668
+  },
+  {
+    "sourceAsset": "Audio/SE/Magic3.ogg",
+    "targetAsset": "Audio/SE/Magic3.wav",
+    "sourceSHA256": "12c289718064be3d973be735d9aab4853442d0c61173031835b1c2a54c8fb665",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 210200
+  },
+  {
+    "sourceAsset": "Audio/SE/Fire9.ogg",
+    "targetAsset": "Audio/SE/Fire9.wav",
+    "sourceSHA256": "cdf5c4d7ac992fc0b3f5ce97035ec71ac54d2afa7442fe130b1cbcfad2372a99",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 118764
+  },
+  {
+    "sourceAsset": "Audio/SE/Bell1.ogg",
+    "targetAsset": "Audio/SE/Bell1.wav",
+    "sourceSHA256": "a6c73849f2cfd87508cb29db40afb56a14bfbc3faebb00b250b36a56bd240a12",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 122592
+  },
+  {
+    "sourceAsset": "Audio/SE/Skill3.ogg",
+    "targetAsset": "Audio/SE/Skill3.wav",
+    "sourceSHA256": "0a37527e71770e68621d90c44032d9406b71b5c3335f58bd61d7d7d210387670",
+    "sourceRate": 44100,
+    "sourceChannels": 1,
+    "pcmBytes": 96952
+  },
+  {
+    "sourceAsset": "Audio/SE/Chest.ogg",
+    "targetAsset": "Audio/SE/Chest.wav",
+    "sourceSHA256": "964258c8dd85469a5837d3a01242ec23057bbf565e574c6d5446f26858071234",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 33078
+  },
+  {
+    "sourceAsset": "Audio/SE/Breath.ogg",
+    "targetAsset": "Audio/SE/Breath.wav",
+    "sourceSHA256": "5cc60fce3cd969c5dc24b3d7f7855db2e80fcfecda29340f3ac106b23b4628b1",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 74112
+  },
+  {
+    "sourceAsset": "Audio/SE/Open3.ogg",
+    "targetAsset": "Audio/SE/Open3.wav",
+    "sourceSHA256": "ddf590f25b0ea91fe07a47582082e2056b6c8a33f3cfa47b1a4d9a5138789b67",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 35272
+  },
+  {
+    "sourceAsset": "Audio/SE/Magic2.ogg",
+    "targetAsset": "Audio/SE/Magic2.wav",
+    "sourceSHA256": "0b299f3c125084c19de47391178e25bf2d4ca3e71009f8171a79c28e75e72ac5",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 68608
+  },
+  {
+    "sourceAsset": "Audio/SE/Magic1.ogg",
+    "targetAsset": "Audio/SE/Magic1.wav",
+    "sourceSHA256": "55c34ad08b836894bf81f5dc4606967645e06eefd608b758a7d5539b40d0d560",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 44100
+  },
+  {
+    "sourceAsset": "Audio/SE/Down1.ogg",
+    "targetAsset": "Audio/SE/Down1.wav",
+    "sourceSHA256": "60b7094d491068d71b6faf90b21eade206c206ad66480ec3f1b9c0684f5eb99b",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 74240
+  },
+  {
+    "sourceAsset": "Audio/SE/PotionDrinkLONG_Freesound_20230110_185042.ogg",
+    "targetAsset": "Audio/SE/PotionDrinkLONG_Freesound_20230110_185042.wav",
+    "sourceSHA256": "babd4214c9692dfe38798b9c357e9bccd1c146962f7aef49ac68633b8f3dcecc",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 94208
+  },
+  {
+    "sourceAsset": "Audio/SE/216916__taira-komori__dark_atmosphere.mp3",
+    "targetAsset": "Audio/SE/216916__taira-komori__dark_atmosphere.wav",
+    "sourceSHA256": "356b1215520566cbf25232248bd67895bc2d97eb3197ab3c3930cae0032a7d1b",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 1453228
+  },
+  {
+    "sourceAsset": "Audio/SE/Darkness3.ogg",
+    "targetAsset": "Audio/SE/Darkness3.wav",
+    "sourceSHA256": "31d849c6a945a6168885a7feec84b4ad96799ef5e5e5b3f9ee0c1e644d139ff0",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 58880
+  },
+  {
+    "sourceAsset": "Audio/SE/Break.ogg",
+    "targetAsset": "Audio/SE/Break.wav",
+    "sourceSHA256": "3939441824e8ed69d46ec783a989245a7c3138d5b9ff70c6f7092db2c0d2880b",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 48750
+  },
+  {
+    "sourceAsset": "Audio/SE/Ice7.ogg",
+    "targetAsset": "Audio/SE/Ice7.wav",
+    "sourceSHA256": "90daa295c38ea20940f2c30b44787e86e474b26d07b4bfd0a4c6fdaf112d50b9",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 75520
+  },
+  {
+    "sourceAsset": "Audio/SE/Fire2.ogg",
+    "targetAsset": "Audio/SE/Fire2.wav",
+    "sourceSHA256": "d37b4c13afa50198f1c0748542b25809add5e7a9e3d6d6c0cec3d8ad6ebf85ad",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 58368
+  },
+  {
+    "sourceAsset": "Audio/SE/水爆発.mp3",
+    "targetAsset": "Audio/SE/水爆発.wav",
+    "sourceSHA256": "03d3a84d1ca76bcb11f4950cd471a23ec512e31423e7fb1f9e6d951f4dd29877",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 1202688
+  },
+  {
+    "sourceAsset": "Audio/SE/Explosion1.ogg",
+    "targetAsset": "Audio/SE/Explosion1.wav",
+    "sourceSHA256": "5ed57a847d466da6e2e0d995d2b6e907b80b36a3be746e62bea3537958750ec8",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 70656
+  },
+  {
+    "sourceAsset": "Audio/SE/足音・木.ogg",
+    "targetAsset": "Audio/SE/足音・木.wav",
+    "sourceSHA256": "21259942d788c938b4b70bde94fd1f9c52efad51df7e8473e1f6e21c714eff61",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 184320
+  },
+  {
+    "sourceAsset": "Audio/SE/Darkness4.ogg",
+    "targetAsset": "Audio/SE/Darkness4.wav",
+    "sourceSHA256": "9ae12fccd33520c7d6f59c77ea965bc880143e470329af96748a67e7d5aec566",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 46080
+  },
+  {
+    "sourceAsset": "Audio/SE/Sand.ogg",
+    "targetAsset": "Audio/SE/Sand.wav",
+    "sourceSHA256": "9fd67649dae0cad596d15de2b8a4c81c2ca0dd3ffba1fe99b4db97b652f03012",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 67584
+  },
+  {
+    "sourceAsset": "Audio/SE/Book1.ogg",
+    "targetAsset": "Audio/SE/Book1.wav",
+    "sourceSHA256": "a4521cd5217dde7d4295c83412554e60eba12462c6267d14e1203b7d73adb89a",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 22052
+  },
+  {
+    "sourceAsset": "Audio/SE/Darkness2.ogg",
+    "targetAsset": "Audio/SE/Darkness2.wav",
+    "sourceSHA256": "873382e34e5cb435bbf020180faef1eb32b1b04ae10cc8fd2a37c920c3ba0e80",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 66684
+  },
+  {
+    "sourceAsset": "Audio/SE/Explosion4.ogg",
+    "targetAsset": "Audio/SE/Explosion4.wav",
+    "sourceSHA256": "b7edbb15a6367f130fa12b44b167fd28400a013cf27ae2edb2e1d94a950392fb",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 63872
+  },
+  {
+    "sourceAsset": "Audio/SE/Darkness8.ogg",
+    "targetAsset": "Audio/SE/Darkness8.wav",
+    "sourceSHA256": "e9a2f07f68e165bfff4009bc2e41c87f62bc49f4d903789d5afaaa5848735eb0",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 55084
+  },
+  {
+    "sourceAsset": "Audio/SE/Water1.ogg",
+    "targetAsset": "Audio/SE/Water1.wav",
+    "sourceSHA256": "e429c9602411cd59edcd2ef7c3d98682144a385b47b55adae4c770856b5c9445",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 50688
+  },
+  {
+    "sourceAsset": "Audio/SE/Bow3.ogg",
+    "targetAsset": "Audio/SE/Bow3.wav",
+    "sourceSHA256": "06c5b466c0bfe31ba8416484234fc617fc8cdb588520c68efba26f911984cc1a",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 36864
+  },
+  {
+    "sourceAsset": "Audio/SE/Bite.ogg",
+    "targetAsset": "Audio/SE/Bite.wav",
+    "sourceSHA256": "a855da116b3a0affdb4d9ead1d32f28c54c1eb6cfea07eed02b3b932bd74e094",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 43942
+  },
+  {
+    "sourceAsset": "Audio/SE/Book2.ogg",
+    "targetAsset": "Audio/SE/Book2.wav",
+    "sourceSHA256": "0eca600f4770d4b3cb801830ab639c72e074b6cb385bbd285137666463d22601",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 29228
+  },
+  {
+    "sourceAsset": "Audio/SE/asioto.ogg",
+    "targetAsset": "Audio/SE/asioto.wav",
+    "sourceSHA256": "a083c15b733c598a41869504c219ea098e9f2295a7154824db92847420e2164c",
+    "sourceRate": 44100,
+    "sourceChannels": 2,
+    "pcmBytes": 137216
+  },
+  {
+    "sourceAsset": "Audio/SE/Open2.ogg",
+    "targetAsset": "Audio/SE/Open2.wav",
+    "sourceSHA256": "055f83713c3f4440d59ee5d9a59abcffa4aa68e739a0ba99f91c28dd0a77ab54",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 26816
+  },
+  {
+    "sourceAsset": "Audio/SE/足音・草歩.ogg",
+    "targetAsset": "Audio/SE/足音・草歩.wav",
+    "sourceSHA256": "0b61f3f8750c198d0f2b43db1eeda7e0ee5c6c4a5ebc22906f08bd5d5ba53339",
+    "sourceRate": 44100,
+    "sourceChannels": 1,
+    "pcmBytes": 67072
+  },
+  {
+    "sourceAsset": "Audio/SE/Open1.ogg",
+    "targetAsset": "Audio/SE/Open1.wav",
+    "sourceSHA256": "a32f67eb108ec618a98c04cfe6a207529f3310dff6310480bda7864aa4d781c5",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 17152
+  },
+  {
+    "sourceAsset": "Audio/SE/Knock.ogg",
+    "targetAsset": "Audio/SE/Knock.wav",
+    "sourceSHA256": "bfd210d794bc490750692fc501ccc00fbb07fd49cd7b51d343ca69582a0cdc45",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 8448
+  },
+  {
+    "sourceAsset": "Audio/SE/足音・土.ogg",
+    "targetAsset": "Audio/SE/足音・土.wav",
+    "sourceSHA256": "f4136ffefe52c4b8be044ca5633cdd762d977fa31f626e2e15b4250de795011f",
+    "sourceRate": 44100,
+    "sourceChannels": 1,
+    "pcmBytes": 45568
+  },
+  {
+    "sourceAsset": "Audio/SE/足音_鉄板.ogg",
+    "targetAsset": "Audio/SE/足音_鉄板.wav",
+    "sourceSHA256": "3b50b0f5c0aa579480dc84545668c9a15d309618a88c7db89dbf4ff6bff309c5",
+    "sourceRate": 44100,
+    "sourceChannels": 1,
+    "pcmBytes": 45824
+  },
+  {
+    "sourceAsset": "Audio/SE/足音ヒール.ogg",
+    "targetAsset": "Audio/SE/足音ヒール.wav",
+    "sourceSHA256": "ccd6ff657d43bc63c20da42973c5e47b9c1ffd7ee97f85ceea096073560777ed",
+    "sourceRate": 44100,
+    "sourceChannels": 1,
+    "pcmBytes": 396288
+  },
+  {
+    "sourceAsset": "Audio/SE/Close1.ogg",
+    "targetAsset": "Audio/SE/Close1.wav",
+    "sourceSHA256": "36f5390652737884f065e0839ad5e8b945081f05dc746f54438b60868ab6b577",
+    "sourceRate": 22050,
+    "sourceChannels": 1,
+    "pcmBytes": 33050
+  },
+  {
+    "sourceAsset": "Audio/SE/Autodoor.ogg",
+    "targetAsset": "Audio/SE/Autodoor.wav",
+    "sourceSHA256": "22fea48211f0a13a618d59a125bc212186216ded11f7b56244caaf5692b7d752",
+    "sourceRate": 44100,
+    "sourceChannels": 1,
+    "pcmBytes": 136308
+  }
+]

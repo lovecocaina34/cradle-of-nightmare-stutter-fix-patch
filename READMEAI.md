@@ -1,88 +1,85 @@
-# Cradle of Nightmare — mkxp-z Smooth Patch
+# Technical documentation - Cradle of Nightmare Smooth Patch
 
-An **unofficial Windows compatibility and performance patch** for *Cradle of Nightmare: Flowers to you* (English Steam version 3.0.0, App ID 3469850). It runs a locally owned copy of the game on the open-source mkxp-z runtime, rather than the original older RPG Maker VX Ace runtime.
+Unofficial Windows compatibility/performance patch for *Cradle of Nightmare: Flowers to you*, Steam App ID 3469850 (original English and Simplified Chinese Steam v3.0.0). The patch reconstructs changes from your own installed files. It distributes no original game files, archives, artwork, audio, saves or Steam DLLs. It does include the unmodified, separately licensed mkxp-z runtime.
 
-This is a **beta** patch, not an official release. It does not contain the game, its scripts archive, images, audio, DLLs, executable, or mkxp-z. You must own and install the original game yourself, and **download and extract mkxp-z yourself**.
+## Quick setup
+
+See [README.md](README.md). The installer validates both original script archives and the tested 32-bit engine. It installs a separate copy under `%LOCALAPPDATA%\CradleSmooth` by default; a timestamped folder protects any previous install. Existing original Steam saves are copied once. Both localized editions in the patch share the same separate `Save` directory; back up important saves before switching languages or moving them between installations.
+
+PowerShell 7 is required internally. Setup requires at least 4 GiB of free disk space (5 GB recommended). The launcher runs the reviewed local installer using a process-only execution-policy override; it does not change Windows policy. Install.cmd offers to install it with Windows Package Manager if needed. FFmpeg is needed only for the 48 compressed sound-effect optimizations; the installer offers to install it or allows those optimizations to be skipped. The ten incompatible high-bit-depth WAV files are normalized to 16-bit PCM with built-in code and do not require FFmpeg. No audio is downloaded.
+
+### Tested runtime
+
+- [Official mkxp-z GitHub Actions workflow](https://github.com/mkxp-z/mkxp-z/actions/runs/44971132051), [tested Windows i686 artifact](https://github.com/mkxp-z/mkxp-z/actions/runs/44971132051/artifacts/14737077062), build `mkxp-z.windows.cross.i686.dev-a8f9d9e`.
+- The tested archive is bundled and extracted automatically into a temporary directory. Setup checks the original archive digest and executable digest. No separate runtime download or GitHub sign-in is required.
+- Tested executable SHA-256: `233170c03b2c3b3e31b644ecfbe1a528e9a956bb6a82d283899d7e45fcd10695`.
+- Advanced users may override the bundled build with `-MkxpRoot`. Other 32-bit builds are untested: use the advanced `-AllowUntestedRuntime` switch only if willing to test compatibility. Do not bypass original game version verification. The original Steam API is 32-bit.
 
 ## What it fixes
 
-- Reduced tile traversal stutter observed with the original runtime; the replacement build runs at approximately 60 FPS on the test PC.
-- Conservative lighting and HUD update optimizations; off-screen sprite culling (experimental).
-- Native fullscreen and window management, bicubic screen scaling, and bilinear bitmap scaling. Alt+Enter toggles fullscreen.
-- Compatibility fixes for the language selector, obsolete fullscreen/F12 hooks, and zero-sized bitmaps.
-- The missing party step-counter writer, which previously caused recurring script exceptions. The existing event scripts are left intact.
-- Removes zero-reference animation entries only after the original animation bitmap has already been disposed (experimental).
-- Built-in local 16-bit PCM conversion of the ten high-bit-depth WAV sound effects, enabled by default. No FFmpeg or other external audio tools are required, and no audio is downloaded or distributed.
-- Preserves the game's original Steam API integration. Steam playtime and an actual achievement unlock have been observed on the test build; the overlay rendered when launched from Steam using the launch option below.
+- Tile-traversal stutter and conservative lighting/HUD optimizations.
+- Native window and fullscreen resizing with smooth scaling; Alt+Enter toggles fullscreen.
+- F8 toggles only the patched game's Windows audio sessions, preserving playback position and the original volume settings. The hook ignores shared/non-game sessions and displays a mute status indicator. Development tests verified the input and state logic with simulated audio sessions; real output-device verification is still pending.
+- Compatibility fixes for zero-sized bitmaps, legacy fullscreen/key hooks, and language selection.
+- Missing step-counter writer (recurring script exceptions); disposed animation-reference cleanup, resource lifecycle cleanup and allocation reduction.
+- Local 16-bit PCM conversion of incompatible WAV effects without external tools.
+- Optional local decode of 48 problematic OGG/MP3 effects per language into 16-bit PCM WAV. In a test on the development PC, median first-load time dropped from 51.47 ms to 0.44 ms; all 48 fit the 16.67 ms frame budget. Benchmarks measure engine call time, not audible latency. Sample rate and channels are preserved; files grow by roughly 6.6 MiB per edition.
+- Opt-in diagnostics for frame timing, heap/resources and audio calls. These are disabled by default so the production patch does not collect routine logs. Enable with `-EnableDiagnostics`; optional offline audio metadata uses ffprobe if available.
 
-The installer validates the original SHA-256 and applies only six exact script edits. Additional Ruby compatibility hooks are separate files. The original Steam folder is never patched in place.
+## Advanced installation
 
-## Requirements
-
-1. A legitimate Steam installation of the **English 3.0.0** game. Other releases, languages, and modified script archives are not supported. The original `Data/Scripts.rvdata2` must have SHA-256 `87f622f241e532b536387cadafd53cfcbb7085732b13b57db4627c0e2a13cf52`.
-2. [PowerShell 7](https://github.com/PowerShell/PowerShell/releases) (`pwsh`) on Windows.
-3. Download and extract the **Windows i686 (32-bit)** mkxp-z build yourself from the [official mkxp-z GitHub Actions](https://github.com/mkxp-z/mkxp-z/actions). The tested build is [mkxp-z.windows.cross.i686.dev-a8f9d9e](https://github.com/mkxp-z/mkxp-z/actions/runs/44971132051/artifacts/14737077062) from [workflow run 44971132051](https://github.com/mkxp-z/mkxp-z/actions/runs/44971132051); GitHub may require a free signed-in account to download an artifact. Extract the full artifact, including `mkxp-z.i686.exe`, `stdlib` and `scripts/preload`. Tested executable SHA-256: `233170c03b2c3b3e31b644ecfbe1a528e9a956bb6a82d283899d7e45fcd10695`. The 32-bit runtime is necessary for the original 32-bit Steam API. An explicit `-AllowUntestedRuntime` flag permits other i686 builds at your own risk if the artifact has expired.
-4. At least 3 GB of free disk space for a separate copy of the game, and a Steam account that owns the game.
-
-## Installation
-
-Download `Install.ps1` from this repository and review it. Close any running copy of the game before installing. Open PowerShell 7 in the folder containing the script. Substitute your own actual Steam game folder and extracted mkxp-z folder. The destination **must not already exist** and must be separate from both sources.
-
-First verify without writing game files:
+If you prefer command-line installation, start PowerShell 7 in the extracted patch folder:
 
 ```powershell
-./Install.ps1 `
-  -GameRoot 'C:\Program Files (x86)\Steam\steamapps\common\CRADLE OF NIGHTMARE' `
-  -MkxpRoot 'C:\Downloads\mkxp-z-i686' `
-  -VerifyOnly
+./Install.ps1 -GameRoot 'C:\Program Files (x86)\Steam\steamapps\common\CRADLE OF NIGHTMARE' -VerifyOnly
+./Install.ps1 -GameRoot 'C:\Program Files (x86)\Steam\steamapps\common\CRADLE OF NIGHTMARE' -Destination 'C:\Games\CradleSmooth'
 ```
 
-If verification succeeds, install a separate copy:
+- `-GameRoot` is optional if Steam is detected.
+- `-MkxpRoot` is an optional advanced override; the bundled runtime is the default.
+- `-Destination` must be a new folder outside the original game and runtime. Default: `%LOCALAPPDATA%\CradleSmooth`.
+- `-SkipLatencyFix` skips the optional FFmpeg-dependent compressed-audio optimization only.
+- `-SkipAudioFix` skips all audio conversions (not recommended).
+- `-FfmpegPath` sets the location of a separately installed ffmpeg.exe.
+- `-FreshSaves` creates an empty Save folder.
+- `-DisableExperimentalFixes` disables experimental sprite culling, animation/resource cleanup and allocation hooks while retaining the step writer.
+- `-EnableDiagnostics` enables optional profiling at startup.
+- `-NoShortcut` skips desktop shortcut creation (useful for test installs).
 
-```powershell
-./Install.ps1 `
-  -GameRoot 'C:\Program Files (x86)\Steam\steamapps\common\CRADLE OF NIGHTMARE' `
-  -MkxpRoot 'C:\Downloads\mkxp-z-i686' `
-  -Destination 'C:\Games\CradleSmooth'
-```
+The original English archive SHA-256 is `87f622f241e532b536387cadafd53cfcbb7085732b13b57db4627c0e2a13cf52`. The Simplified Chinese archive SHA-256 is `d29567a9f72663bae37dd58838f8a059b9199f368efbb66fb81d96668f18b777`. All edits are validated per script. No original game files are modified; partial installs remain in a staging folder if setup fails.
 
-Use `-FreshSaves` to start without copying the existing Steam installation's local Save folder. Otherwise the installer copies those saves into the separate directory; thereafter the two installations have **separate save files**. Steam Cloud may not synchronize the separate save directory. Back up saves manually when switching builds. No files in the installed Steam game or its original save folder are overwritten.
+## Experimental outfit mods (development preview)
 
-The installer automatically converts incompatible integer PCM WAV sound effects to 16-bit PCM, preserving channel count, sample rate and duration. This reduces bit depth and removes unneeded WAV metadata; no FFmpeg installation is necessary. Use `-SkipAudioFix` only if you knowingly want to leave those files unconverted.
+The optional data-only outfit loader registers cosmetic Outerwear items from the
+shared `Mods` directory. See [MODS.md](MODS.md) for the format and save
+compatibility precautions. No commercial game assets are bundled with the
+generic loader. Dialogue overrides are explicit, per-language, and limited to
+recognized player messages; option text and event branching are unchanged.
 
-The installer prints the appropriate Steam launch option. If you want the more conservative build without experimental sprite culling and animation cleanup, add `-DisableExperimentalFixes`. If installation fails, investigate the error and choose a fresh destination; the source game remains untouched.
+## Steam integration and troubleshooting
 
-## Steam overlay and achievements
+Use the launch option printed after install (also saved as `Steam Launch Option.txt`). The launcher selects a language before starting mkxp-z, preserves Steam's environment, and stays alive until the game exits. The original Steam API DLL is copied from the owned game; no achievement unlocker, license bypass or patched Steam DLL is included.
 
-1. In Steam, right-click **Cradle of Nightmare: Flowers to you** → **Properties** → **General**.
-2. Ensure **Enable the Steam Overlay while in-game** is on.
-3. Paste the launch option printed by the installer. For the example above:
+The earlier single-language build demonstrated Steam playtime, an actual achievement unlock and overlay rendering. Full Steam overlay/achievement and cross-language save compatibility with this bilingual launcher need live verification. If the overlay does not attach via the language launcher, try the direct launch option `"FULL_PATH\en_us\Game.exe" %command%` or the corresponding `zh_cn` executable. Launch from Steam and ensure Steam Overlay is enabled.
 
-```
-"C:\Games\CradleSmooth\en_us\Game.exe" %command%
-```
+- If switching your Windows audio output (for example, plugging in a headset) causes silence, restart the game. Native audio device switching is not fixed.
+- This is an experimental compatibility port. Not every event or ending is tested.
+- The game's original 60 FPS timing is respected. No forced higher frame rate or broad exception suppression.
+- If Steam updates the script archive, wait for a compatible patch. Do not force installation.
+- For bugs, report the game/runtime versions, action that reproduces the issue, and relevant diagnostic logs (redact personal paths). Do not share game assets or saves.
 
-4. Press Steam's normal **Play** button. The optimized window should open and Steam should track the official game. Shift+Tab should bring up the overlay (the overlay renderer and in-game notification were verified on the test PC).
+## Uninstall
 
-Launching the executable directly can initialize the graphics device before Steam attaches its overlay. Using the official Steam library entry is recommended. The original Steam API DLL is copied locally from your owned game; there is no patched Steam DLL, achievement unlocker or license bypass.
-
-## Rollback / uninstall
-
-Close the game, clear its Steam Launch Options field, and launch as usual to return to the original version. Back up any saves you want to keep from the separate copy, then remove that copy yourself using File Explorer. If you no longer want mkxp-z, remove your extracted runtime separately. The patch never changes the original Steam installation, and it does not install or uninstall the runtime for you.
-
-## Known limitations
-
-- This is an unofficial experimental port. Combat, exploration and Steam unlocks were observed, but not every map, event or ending has been tested. Off-screen sprite culling and animation cleanup should be treated as experimental; the latter has not yet been verified in a full gameplay session.
-- Plugging in/unplugging a headset or switching the Windows default audio output while the game is running may leave audio silent until restart. This is a native audio-device handling issue and is **not fixed** here. Select the desired output before opening the game.
-- The game uses its original 60 FPS timing; no forced higher frame rate, skipped event logic, or broad exception suppression was added.
-- Steam updates that change the original script archive require a new version of this patch. Do not bypass the hash checks for game versions. No claims of universal performance improvement are made.
+Close the game, clear Steam Launch Options, and use Steam Play to return to the original. Back up the patch's separate Save folder before deleting the patched installation yourself. The temporary runtime extraction is cleaned up automatically.
 
 ## Credits and license
 
-- The game and all its content belong to its respective creators. This project is unaffiliated with them and Valve.
-- [mkxp-z contributors](https://github.com/mkxp-z/mkxp-z) for the open-source runtime; users obtain it separately under its own license.
+- Original game and content belong to their respective creators; this unofficial project is unaffiliated with them and Valve.
+- [mkxp-z contributors](https://github.com/mkxp-z/mkxp-z) for the unmodified open-source runtime, bundled under its own GPL version 3 license.
 - [Grokitach's Cradle of Nightmare Android port](https://github.com/Grokitach/Cradle-Of-Nightmare-Flowers-to-You-Android-Launcher) for the lighting optimization investigation that inspired the local patch.
-- The installer and original patch logic are licensed under GPL-2.0-only; this license does not apply to game files or to separately obtained dependencies.
+- Installer and original patch logic: GPL-2.0-only. This does not license the original game files or the separately licensed runtime and dependencies.
 
-Report reproducible bugs with the Steam game version, mkxp-z build, and a description of the relevant action. **Do not upload game assets, save files, or account data.**
 
+### Runtime source and redistribution
+
+The bundled Windows i686 runtime is an unmodified official mkxp-z build (exact commit a8f9d9ee331034b7778d0f6c3a5603de8b87388f). The same release must also provide the matching complete upstream source distribution **mkxp-z.source-with-dependencies.dev-a8f9d9e.tar.zst** at no additional charge. Players do not need to download source to install. The binary and source digests were checked against the official workflow artifacts, and the pinned dependency sources/patches were checked against upstream build recipes. See [corresponding source](vendor/mkxp-z/CORRESPONDING-SOURCE.md), [third-party notices](vendor/mkxp-z/THIRD-PARTY-NOTICES.md), the engine LICENSE.txt and THIRD-PARTY-NOTICES.zip. Installer code is separate from the engine executable.

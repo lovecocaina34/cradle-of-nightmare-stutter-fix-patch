@@ -1,121 +1,26 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# Unofficial local compatibility patch. No game or engine files are distributed.
+# Locally reconstructs the patch using the user's installed Steam files and an unmodified, bundled mkxp-z build.
 [CmdletBinding()]
 param(
- [Parameter(Mandatory)][string]$GameRoot,
- [Parameter(Mandatory)][string]$MkxpRoot,
+ [string]$GameRoot,
+ [string]$MkxpRoot,
  [string]$Destination,
+ [string]$FfmpegPath,
  [switch]$VerifyOnly,
  [switch]$AllowUntestedRuntime,
  [switch]$SkipAudioFix,
+ [switch]$SkipLatencyFix,
  [switch]$FreshSaves,
- [switch]$DisableExperimentalFixes
+ [switch]$DisableExperimentalFixes,
+ [switch]$EnableDiagnostics,
+ [switch]$Interactive,
+ [switch]$NoShortcut
 )
 $ErrorActionPreference='Stop'
-if($PSVersionTable.PSVersion.Major -lt 7){throw 'PowerShell 7 (pwsh) is required.'}
-$gameHash='87F622F241E532B536387CADAFD53CFCBB7085732B13B57DB4627C0E2A13CF52'
+if($PSVersionTable.PSVersion.Major -lt 7){throw 'PowerShell 7 is required. Double-click Install.cmd instead.'}
 $runtimeHash='233170C03B2C3B3E31B644ECFBE1A528E9A956BB6A82D283899D7E45FCD10695'
-$changes=@'
-[
-  {
-    "index": 140,
-    "originalSha256": "AD85CE13A30D96A1BB472660B465E0D45BB96BFE5B2C1F00FCAD78E7EEC6BDF9",
-    "patchedSha256": "1D32C8219AD266DB70F9FB3A4E57C8DC4A035D74564CA2CD4072516EC45E9E72",
-    "edits": [
-      {
-        "offset": 3040,
-        "remove": 16,
-        "insert": "[rect[0], 1].max, [rect[1], 1].max"
-      }
-    ]
-  },
-  {
-    "index": 226,
-    "originalSha256": "4F9D813AC207CDA327990C5A68A65F6CCB430500BE8AE1F13C4A4E9CFB1AB802",
-    "patchedSha256": "44B1A4BF7F38BE6003CA6F3EB8AE96879E2DC9ECA32D3030FD9E825B309A2C21",
-    "edits": [
-      {
-        "offset": 11949,
-        "remove": 0,
-        "insert": "  def cradle_unshadowed_graphic\r\n    @bitmap[@char.direction]\r\n  end\r\n"
-      },
-      {
-        "offset": 19790,
-        "remove": 28,
-        "insert": "|| sy > 487 || sx + w < 0 ||"
-      },
-      {
-        "offset": 26598,
-        "remove": 0,
-        "insert": "  # Local rendering optimization: retain the original light and shadow appearance.\r\n  # Based on the performance investigation in Grokitach's CoN Android Port (GPL-2.0).\r\n"
-      },
-      {
-        "offset": 26623,
-        "remove": 71,
-        "insert": "surface = $game_map.light_surface\r\n    return if surface.nil? || surface.disposed? || surface.opacity == 0\r\n    bmp = surface.bitmap\r\n    bmp.clear\r\n    bm"
-      },
-      {
-        "offset": 26820,
-        "remove": 159,
-        "insert": "lantern = $game_map.lantern\r\n    return unless lantern.visible\r\n    x = lantern.x\r\n    y = lantern.y\r\n    r = "
-      },
-      {
-        "offset": 27044,
-        "remove": 308,
-        "insert": "shadows = $game_map.surfaces.select { |s| s.visible?(sx,sy) && s.within?(x,x+dr,y,y+dr) }\r\n    if shadows.empty?\r\n      bmp.blt(lantern.sx,lantern.sy,lantern.cradle_unshadowed_graphic,Rect.new(0,0,dr,dr),lantern.opacity)\r\n    else\r\n      @btr = lantern.get_graphic\r\n      begin\r\n        shadows.each { |s| s.render_shadow(x,y,sx,sy,r,@btr) }\r\n        bmp.blt(lantern.sx,lantern.sy,@btr,Rect.new(0,0,dr,dr),lantern.opacity)\r\n      ensure\r\n        @btr.dispose if @btr && !@btr.disposed?\r\n        @btr = nil\r\n      end\r\n    end"
-      }
-    ]
-  },
-  {
-    "index": 323,
-    "originalSha256": "EDC3D8B1B399A4888E1D8772BBC012C5408A1B12E2C5C457D6C0F711415F5E68",
-    "patchedSha256": "4931C58BE37B2BAF16D63C3DCB17C1371FE1A4F5AADFF8102483CAEE9DA37BD5",
-    "edits": [
-      {
-        "offset": 2366,
-        "remove": 0,
-        "insert": "    unless visible\r\n      @cradle_hud_key = nil\r\n      return\r\n    end\r\n    key = [contents.object_id, $game_variables[23], $game_variables[293]]\r\n    return if @cradle_hud_key == key\r\n    @cradle_hud_key = key\r\n"
-      }
-    ]
-  },
-  {
-    "index": 360,
-    "originalSha256": "691F53086F674BC6E4A13BB1C712A4542C866C14A08FDB3674BBF93FF3B2586B",
-    "patchedSha256": "884F9A02DBD4A40377BEE9F0CE4BC07888116D7B702FEC64753B19CFED2D97BC",
-    "edits": [
-      {
-        "offset": 2,
-        "remove": 7824,
-        "insert": "Local mkxp-z compatibility: native runtime handles fullscreen and window sizing.\n"
-      }
-    ]
-  },
-  {
-    "index": 406,
-    "originalSha256": "53675A71F0CD52034661B1B5B5E0A0A52F717D50782383B88B29F1F4D668DBC3",
-    "patchedSha256": "B86A5100BBAC31B4B991495FA9D59851BC0EA25C6F0F473AFF9C104B2A2D9D60",
-    "edits": [
-      {
-        "offset": 241,
-        "remove": 113,
-        "insert": "\n    true"
-      }
-    ]
-  },
-  {
-    "index": 408,
-    "originalSha256": "E5F1183A695748A1AE047AB5EC2FA44313E2F1E3D04FE97323FFA45C5F177A8E",
-    "patchedSha256": "041C7E14F63825DC6A380E7AE387E0A342581E76495FF5BBADC221D9470B39AD",
-    "edits": [
-      {
-        "offset": 1,
-        "remove": 848,
-        "insert": " Local mkxp-z compatibility: configuration disables F12 reset; no RGSS-specific DLL hook.\n"
-      }
-    ]
-  }
-]
-'@ | ConvertFrom-Json
+$specs=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'script-edits.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+$latency=@(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'audio-latency-targets.json') -Raw -Encoding utf8 | ConvertFrom-Json)
 function Hash-Bytes([byte[]]$b){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($b))}
 function Read-Archive([byte[]]$Bytes) {
 [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance)
@@ -163,10 +68,10 @@ function Compress-Raw([byte[]]$raw){
  $ms=[IO.MemoryStream]::new();$z=[IO.Compression.ZLibStream]::new($ms,[IO.Compression.CompressionLevel]::Optimal,$true)
  try{$z.Write($raw,0,$raw.Length)}finally{$z.Dispose()};$result=$ms.ToArray();$ms.Dispose();return ,$result
 }
-function Patch-Archive([byte[]]$original){
- $entries=@(Read-Archive $original);if($entries.Count -ne 413){throw 'Unexpected archive entry count'}
+function Patch-Archive([byte[]]$original,$spec){
+ $entries=@(Read-Archive $original);if($entries.Count -ne $spec.count){throw 'Unexpected archive entry count'}
  $out=[IO.MemoryStream]::new();$cursor=0
- foreach($change in $changes){
+ foreach($change in $spec.changes){
   $e=$entries[[int]$change.index];if((Hash-Bytes $e.Raw) -ne $change.originalSha256){throw "Script $($change.index) does not match"}
   $body=[IO.MemoryStream]::new();$at=0
   foreach($edit in $change.edits){$offset=[int]$edit.offset;$remove=[int]$edit.remove;$insert=[Text.Encoding]::UTF8.GetBytes([string]$edit.insert);if($offset -lt $at -or $offset+$remove -gt $e.Raw.Length){throw 'Invalid edit range'};$body.Write($e.Raw,$at,$offset-$at);$body.Write($insert,0,$insert.Length);$at=$offset+$remove}
@@ -180,7 +85,7 @@ function Patch-Archive([byte[]]$original){
   if($entries[$i].Id -ne $verified[$i].Id -or $entries[$i].Name -ne $verified[$i].Name){throw 'Script metadata changed'}
   if((Hash-Bytes $entries[$i].Raw) -ne (Hash-Bytes $verified[$i].Raw)){$modified+=$i}
  }
- if(($modified -join ',') -ne '140,226,323,360,406,408'){throw "Unexpected modifications: $modified"}
+ if(($modified -join ',') -ne ($spec.changes.index -join ',')){throw "Unexpected modifications: $modified"}
  return ,$result
 }
 function Resolve-Dir([string]$p){$item=Get-Item -LiteralPath $p;if(!$item.PSIsContainer){throw "Not a directory: $p"};$item.FullName}
@@ -227,235 +132,320 @@ function Convert-WavePcm16([string]$Source,[string]$Output){
  $after=Read-WaveFormat $Output
  if(!$after -or !$after.IsPcm -or $after.Format -ne 1 -or $after.Bits -ne 16 -or $after.Channels -ne $before.Channels -or $after.Rate -ne $before.Rate -or $after.Block -ne $block16 -or $after.DataBytes -ne $length16 -or $after.DataBytes/$after.Block -ne $before.DataBytes/$before.Block){throw "Unexpected PCM conversion: $Source"}
 }
+
+function Select-Folder([string]$description){
+ Add-Type -AssemblyName System.Windows.Forms
+ $dialog=[Windows.Forms.FolderBrowserDialog]::new()
+ $dialog.Description=$description
+ $dialog.UseDescriptionForTitle=$true
+ try {if($dialog.ShowDialog() -ne [Windows.Forms.DialogResult]::OK){throw 'Setup cancelled. No game files modified.'}; return $dialog.SelectedPath}
+ finally{$dialog.Dispose()}
+}
+function Find-Game{
+ $steamRoots=@()
+ foreach($key in 'HKCU:\Software\Valve\Steam','HKLM:\SOFTWARE\WOW6432Node\Valve\Steam','HKLM:\SOFTWARE\Valve\Steam'){
+  $p=Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
+  if($p){$steamRoots+=@($p.SteamPath,$p.InstallPath)|Where-Object {$_}}
+ }
+ if(${env:ProgramFiles(x86)}){$steamRoots+=(Join-Path ${env:ProgramFiles(x86)} 'Steam')}
+ $libraries=@()
+ foreach($steam in ($steamRoots|Select-Object -Unique)){
+  if(!(Test-Path -LiteralPath $steam -PathType Container)){continue}
+  $libraries+=$steam
+  $file=Join-Path $steam 'steamapps\libraryfolders.vdf'
+  if(Test-Path -LiteralPath $file){
+   foreach($m in [regex]::Matches((Get-Content -LiteralPath $file -Raw),'(?im)^\s*"path"\s*"([^"]+)"')){$libraries+=$m.Groups[1].Value.Replace('\\','\')}
+  }
+ }
+ foreach($library in ($libraries|Select-Object -Unique)){
+  $apps=Join-Path $library 'steamapps'
+  $folder='CRADLE OF NIGHTMARE'
+  $manifest=Join-Path $apps 'appmanifest_3469850.acf'
+  if(Test-Path -LiteralPath $manifest){$m=[regex]::Match((Get-Content -LiteralPath $manifest -Raw),'(?im)^\s*"installdir"\s*"([^"]+)"');if($m.Success -and $m.Groups[1].Value -notmatch '[\\/:]'){$folder=$m.Groups[1].Value}}
+  $candidate=Join-Path $apps ('common\'+$folder)
+  if(Test-Path -LiteralPath (Join-Path $candidate 'en_us\Data\Scripts.rvdata2')){return $candidate}
+ }
+}
+function Find-Runtime([string]$folder){
+ if(Test-Path -LiteralPath (Join-Path $folder 'mkxp-z.i686.exe')){return $folder}
+ $hits=@(Get-ChildItem -LiteralPath $folder -Filter 'mkxp-z.i686.exe' -File -Recurse -Depth 2 -ErrorAction SilentlyContinue)
+ if($hits.Count -eq 1){return $hits[0].DirectoryName}
+ throw 'Select the extracted 32-bit mkxp-z folder (the one containing mkxp-z.i686.exe, stdlib, and scripts).'
+}
+function Resolve-Ffmpeg([string]$explicit){
+ if($explicit){$f=Get-Item -LiteralPath $explicit;if($f.Name -ne 'ffmpeg.exe' -or $f.PSIsContainer){throw 'Select ffmpeg.exe, not its folder.'};return $f.FullName}
+ $cmd=Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+ if($cmd){return $cmd.Source}
+ $link=Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\ffmpeg.exe'
+ if(Test-Path -LiteralPath $link -PathType Leaf){return $link}
+}
+function Get-Ffmpeg{
+ $f=Resolve-Ffmpeg $FfmpegPath
+ if($f){return $f}
+ if(!$Interactive){throw 'FFmpeg is needed for the 48 audio-loading fixes. Install it or use -FfmpegPath; -SkipLatencyFix installs without those fixes.'}
+ Write-Host ''
+ Write-Host 'FFmpeg is needed to fix compressed sound-effect loading delays. The built-in WAV compatibility fix does not need it.'
+ Write-Host '  1. Install FFmpeg with Windows Package Manager (recommended)'
+ Write-Host '  2. Choose an existing ffmpeg.exe'
+ Write-Host '  3. Continue without the 48 compressed-audio optimizations'
+ $choice=Read-Host 'Choose 1, 2 or 3 [1]'
+ switch($choice){
+ {$_ -in '','1'} {
+   if(!(Get-Command winget.exe -ErrorAction SilentlyContinue)){throw 'Windows Package Manager is unavailable. Install FFmpeg separately from https://ffmpeg.org/download.html and rerun Setup, or choose option 3.'}
+   & winget.exe install --id Gyan.FFmpeg --exact --source winget
+   if($LASTEXITCODE -ne 0){throw 'FFmpeg installation was unsuccessful. Rerun Setup and choose an existing ffmpeg.exe or skip its optional optimizations.'}
+   $env:Path=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')+';'+$env:Path
+   $f=Resolve-Ffmpeg ''
+   if(!$f){throw 'FFmpeg installed, but the current session cannot find it. Close Setup and double-click Install.cmd again.'}
+   return $f
+ }
+ '2' {
+   Add-Type -AssemblyName System.Windows.Forms
+   $dlg=[Windows.Forms.OpenFileDialog]::new();$dlg.Title='Select ffmpeg.exe';$dlg.Filter='FFmpeg executable (ffmpeg.exe)|ffmpeg.exe';$dlg.CheckFileExists=$true
+   try{if($dlg.ShowDialog() -ne [Windows.Forms.DialogResult]::OK){throw 'Setup cancelled.'};return (Resolve-Ffmpeg $dlg.FileName)}finally{$dlg.Dispose()}
+ }
+ '3' {return $null}
+ default{throw 'Invalid selection. Setup cancelled.'}
+ }
+}
+function Write-PcmWave([string]$output,[byte[]]$pcm,[int]$rate,[int]$channels){
+ $length=$pcm.Length;$block=$channels*2
+ if($length -le 0 -or $length%$block -ne 0){throw 'Invalid decoded PCM sample layout.'}
+ $stream=[IO.File]::Open($output,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
+ $w=[IO.BinaryWriter]::new($stream)
+ try{
+  $w.Write([Text.Encoding]::ASCII.GetBytes('RIFF'));$w.Write([uint32](36+$length));$w.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '));$w.Write([uint32]16);$w.Write([uint16]1);$w.Write([uint16]$channels);$w.Write([uint32]$rate);$w.Write([uint32]($rate*$block));$w.Write([uint16]$block);$w.Write([uint16]16);$w.Write([Text.Encoding]::ASCII.GetBytes('data'));$w.Write([uint32]$length);$w.Write($pcm)
+ }finally{$w.Dispose();$stream.Dispose()}
+ $fmt=Read-WaveFormat $output
+ if(!$fmt -or !$fmt.IsPcm -or $fmt.Bits -ne 16 -or $fmt.Rate -ne $rate -or $fmt.Channels -ne $channels -or $fmt.DataBytes -ne $length){throw 'PCM WAV validation failed.'}
+}
+function Convert-LatencyAudio([string]$exe,[string]$target,$item){
+ $source=Join-Path $target $item.sourceAsset;$output=Join-Path $target $item.targetAsset
+ if((Get-FileHash -LiteralPath $source).Hash -ne $item.sourceSHA256 -or (Test-Path -LiteralPath $output)){throw "Unexpected source or target sound: $($item.sourceAsset)"}
+ $raw=$output+'.tmp-pcm'
+ & $exe -hide_banner -loglevel error -nostdin -n -i $source -map '0:a:0' -c:a pcm_s16le -f s16le $raw
+ if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $raw)){throw "FFmpeg could not decode $($item.sourceAsset)"}
+ $pcm=[IO.File]::ReadAllBytes($raw)
+ if($pcm.Length -ne $item.pcmBytes){throw "Unexpected decoded frame count for $($item.sourceAsset). Nothing was installed."}
+ Write-PcmWave $output $pcm $item.sourceRate $item.sourceChannels
+ # Only remove the exact source and temp files inside the staged copy; originals are untouched.
+ Remove-Item -LiteralPath $raw,$source
+}
+function Update-AudioPathCache([string]$target){
+ $file=Join-Path $target '.online_path_cache';if(!(Test-Path -LiteralPath $file)){return}
+ $text=[IO.File]::ReadAllText($file)
+ foreach($item in $latency){
+  $old=$item.sourceAsset;$stem=$old.Substring(0,$old.LastIndexOf('.'))
+  $text=[regex]::Replace($text,'(?m)^'+[regex]::Escape($stem+';'+$old)+'(?=\r?$)',($stem+';'+$item.targetAsset))
+ }
+ [IO.File]::WriteAllText($file,$text,[Text.UTF8Encoding]::new($false))
+}
+function New-AudioInventory([string]$target){
+ $probe=Get-Command ffprobe.exe -CommandType Application -ErrorAction SilentlyContinue|Select-Object -First 1
+ if(!$probe){Write-Host 'Audio profiler enabled without optional duration metadata (ffprobe not found).';return}
+ $out=Join-Path $target 'diagnostics\audio-assets.tsv';New-Item -ItemType Directory -Path (Split-Path -Parent $out) -Force|Out-Null
+ $writer=[IO.StreamWriter]::new($out,$false,[Text.UTF8Encoding]::new($false))
+ try{
+  $writer.WriteLine("asset`tstatus`tduration_s`tcodec`tsample_rate`tchannels`tbytes`tloop_start`tloop_length`tloop_end")
+  foreach($file in (Get-ChildItem -LiteralPath (Join-Path $target 'Audio') -File -Recurse|Where-Object Extension -in '.ogg','.mp3','.wav','.m4a','.flac')){
+   $relative=[IO.Path]::GetRelativePath($target,$file.FullName).Replace('\','/')
+   try{
+    $j=(& $probe.Source -v error -select_streams a:0 -show_entries 'stream=codec_name,sample_rate,channels:stream_tags=LOOPSTART,LOOPLENGTH,LOOPEND:format=duration:format_tags=LOOPSTART,LOOPLENGTH,LOOPEND' -of json $file.FullName 2>$null|Out-String|ConvertFrom-Json)
+    if($LASTEXITCODE -ne 0 -or !$j.streams){throw 'probe failed'};$s=$j.streams[0];$tags=if($s.tags){$s.tags}else{$j.format.tags}
+    $writer.WriteLine((@($relative,'ok',$j.format.duration,$s.codec_name,$s.sample_rate,$s.channels,$file.Length,$tags.LOOPSTART,$tags.LOOPLENGTH,$tags.LOOPEND) -join "`t"))
+   }catch{$writer.WriteLine((@($relative,'unreadable','','','','',$file.Length,'','','') -join "`t"))}
+  }
+ }finally{$writer.Dispose()}
+}
+function Compile-Launcher([string]$target){
+ $csc=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+ if(!(Test-Path -LiteralPath $csc)){$csc=Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe'}
+ if(!(Test-Path -LiteralPath $csc)){throw 'Windows .NET Framework compiler was not found. This launcher requires .NET Framework 4.x.'}
+ $out=Join-Path $target 'CradleLanguageLauncher.exe'
+ & $csc /nologo /codepage:65001 /target:winexe /platform:anycpu "/out:$out" /reference:System.Windows.Forms.dll /reference:System.Drawing.dll (Join-Path $PSScriptRoot 'CradleLanguageLauncher.cs')
+ if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $out)){throw 'Could not compile the language launcher.'}
+ $p=Start-Process -FilePath $out -ArgumentList '--validate' -Wait -PassThru -WindowStyle Hidden
+ if($p.ExitCode -ne 0){throw 'Language launcher could not validate both editions.'}
+}
+
+# Only the stock, digest-verified binary ZIP is bundled. Game assets are copied from Steam locally.
+$bundleDir=Join-Path $PSScriptRoot 'vendor\mkxp-z'
+$runtimeTemp=$null
+$runtimeTempParent=$null
+$usingBundledRuntime=$false
+try {
+Write-Host ''
+Write-Host '  CRADLE OF NIGHTMARE - SMOOTH PATCH SETUP' -ForegroundColor Cyan
+Write-Host '  Your original Steam installation will not be modified.'
+if(!$GameRoot){
+ $GameRoot=Find-Game
+ if(!$GameRoot){if(!$Interactive){throw 'Game not automatically found. Specify -GameRoot.'};Write-Host 'Steam installation not found. Choose the original CRADLE OF NIGHTMARE folder.';$GameRoot=Select-Folder 'Select your original CRADLE OF NIGHTMARE folder'}
+}
 $game=Resolve-Dir $GameRoot
-if(!(Test-Path -LiteralPath (Join-Path $game 'Data\Scripts.rvdata2'))){$game=Resolve-Dir (Join-Path $game 'en_us')};$gameParent=Split-Path -Parent $game
-$runtime=Resolve-Dir $MkxpRoot;$exe=Join-Path $runtime 'mkxp-z.i686.exe';$archive=Join-Path $game 'Data\Scripts.rvdata2'
-foreach($f in @('Game.ini','steam_api.dll','Audio\SE','Data\Scripts.rvdata2')){if(!(Test-Path -LiteralPath (Join-Path $game $f))){throw "Missing original game file: $f"}}
-foreach($f in @('mkxp-z.i686.exe','stdlib','scripts\preload\ruby_classic_wrap.rb','scripts\preload\mkxp_wrap.rb','scripts\preload\win32_wrap.rb')){if(!(Test-Path -LiteralPath (Join-Path $runtime $f))){throw "Incomplete i686 mkxp-z extraction: $f"}}
-if((Get-FileHash -LiteralPath $archive).Hash -ne $gameHash){throw 'Unsupported script archive. This patch is pinned to English Steam v3.0.0. No files were modified.'}
-if((Get-FileHash -LiteralPath $exe).Hash -ne $runtimeHash -and !$AllowUntestedRuntime){throw 'Unrecognized mkxp-z build. Download the tested i686 build or explicitly pass -AllowUntestedRuntime.'}
-$rawExe=[IO.File]::ReadAllBytes($exe);$pe=[BitConverter]::ToInt32($rawExe,60);if($pe -lt 0 -or $pe+6 -gt $rawExe.Length -or [BitConverter]::ToUInt16($rawExe,$pe+4) -ne 0x14c){throw 'A 32-bit Windows mkxp-z executable is required.'}
-$patched=Patch-Archive ([IO.File]::ReadAllBytes($archive))
-$audio=@(Get-ChildItem -LiteralPath (Join-Path $game 'Audio\SE') -File -Recurse -Filter '*.wav'|Where-Object {$f=Read-WaveFormat $_.FullName;$f -and $f.IsPcm -and $f.Bits -in 24,32})
-Write-Host "Verified 413 scripts; six expected modifications. Patched archive SHA256: $(Hash-Bytes $patched)"
-Write-Host "24/32-bit WAV sound effects found: $($audio.Count)"
-if($VerifyOnly){Write-Host 'Verification complete: no game files written.';return}
-if([string]::IsNullOrWhiteSpace($Destination)){throw 'Specify a new separate Destination directory.'};$dest=[IO.Path]::GetFullPath($Destination)
-if((Is-Within $dest $gameParent) -or (Is-Within $gameParent $dest) -or (Is-Within $dest $runtime) -or (Is-Within $runtime $dest)){throw 'Destination must be outside and separate from game and runtime directories.'}
-if(Test-Path -LiteralPath $dest){throw 'Destination already exists. Choose a new directory; nothing will be overwritten.'}
-$target=Join-Path $dest 'en_us';New-Item -ItemType Directory -Path $target -Force|Out-Null
-Write-Host 'Copying your local game into a separate directory...'
-Get-ChildItem -LiteralPath $game -Directory -Force|ForEach-Object {Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse}
-foreach($name in @('Game.ini','Game.ico','Game.rvproj2','gamepad.json','patches.json','Roboto-Regular.ttf','steam_api.dll','System.rvdata2','.online_path_cache','.nomedia','.noscan','.nosearch')){$file=Join-Path $game $name;if(Test-Path -LiteralPath $file){Copy-Item -LiteralPath $file -Destination $target}}
-$save=Join-Path $gameParent 'Save';if(!$FreshSaves -and (Test-Path -LiteralPath $save)){Copy-Item -LiteralPath $save -Destination $dest -Recurse}else{New-Item -ItemType Directory -Path (Join-Path $dest 'Save')|Out-Null}
-Copy-Item -LiteralPath $exe -Destination (Join-Path $target 'Game.exe');Copy-Item -LiteralPath (Join-Path $runtime 'stdlib') -Destination $target -Recurse;Copy-Item -LiteralPath (Join-Path $runtime 'scripts') -Destination $target -Recurse -Force
-if(Test-Path -LiteralPath (Join-Path $runtime 'LICENSE.txt')){Copy-Item -LiteralPath (Join-Path $runtime 'LICENSE.txt') -Destination (Join-Path $target 'mkxp-z-LICENSE.txt')}
-[IO.File]::WriteAllBytes((Join-Path $target 'Data\Scripts.rvdata2'),$patched);Set-Content -LiteralPath (Join-Path $target 'steam_appid.txt') -Value '3469850' -Encoding ascii
-@'
-# Local, lifecycle-only performance patch for the two animation reference tables.
-# Keep the original disposal logic and remove only already-disposed, zero-count keys.
-module CradleAnimationCleanup
-  @disabled = {}
+if((Split-Path -Leaf $game) -in 'en_us','zh_cn'){$game=Split-Path -Parent $game}
+Write-Host "Steam game: $game"
+if(!$MkxpRoot){
+ $bundleArchive=Join-Path $bundleDir 'mkxp-z.windows.cross.i686.dev-a8f9d9e.zip'
+ $bundleHash='D258080B0929FD2F0BEBB2374832C581A245576F7A036524A1135ECFB13EB63D'
+ if(!(Test-Path -LiteralPath $bundleArchive -PathType Leaf)){throw 'Bundled mkxp-z is missing. Extract the complete patch ZIP from Releases (not the source-only archive).'}
+ if((Get-FileHash -LiteralPath $bundleArchive -Algorithm SHA256).Hash -ne $bundleHash){throw 'Bundled mkxp-z archive failed its SHA-256 integrity check. Download the patch again; no game files were changed.'}
+ $runtimeTempParent=Resolve-Dir ([IO.Path]::GetTempPath())
+ $tempName='CradleSmooth-mkxp-'+[Guid]::NewGuid().ToString('N')
+ $runtimeTemp=Join-Path $runtimeTempParent $tempName
+ if((Test-Path -LiteralPath $runtimeTemp) -or !(Is-Within $runtimeTemp $runtimeTempParent)){throw 'Invalid temporary runtime folder.'}
+ New-Item -ItemType Directory -Path $runtimeTemp | Out-Null
+ Write-Host 'mkxp-z:     bundled Windows i686 build verified; extracting...'
+ Expand-Archive -LiteralPath $bundleArchive -DestinationPath $runtimeTemp
+ $MkxpRoot=$runtimeTemp
+ $usingBundledRuntime=$true
+}
+$runtime=Resolve-Dir (Find-Runtime (Resolve-Dir $MkxpRoot));$exe=Join-Path $runtime 'mkxp-z.i686.exe'
+if(!$usingBundledRuntime){Write-Host "mkxp-z:     custom runtime $runtime"}
+foreach($f in @('mkxp-z.i686.exe','stdlib','scripts\preload\ruby_classic_wrap.rb','scripts\preload\mkxp_wrap.rb','scripts\preload\win32_wrap.rb')){if(!(Test-Path -LiteralPath (Join-Path $runtime $f))){throw "Incomplete mkxp-z extraction: missing $f"}}
+if((Get-FileHash -LiteralPath $exe).Hash -ne $runtimeHash -and !$AllowUntestedRuntime){throw 'Unrecognized mkxp-z executable. Use the bundled tested 32-bit build, or explicitly opt into an untested runtime.'}
+$rawExe=[IO.File]::ReadAllBytes($exe);$pe=[BitConverter]::ToInt32($rawExe,60)
+if($pe -lt 0 -or $pe+6 -gt $rawExe.Length -or [BitConverter]::ToUInt16($rawExe,$pe+4) -ne 0x14c){throw 'A 32-bit Windows mkxp-z executable is required.'}
+$editions=@('en_us','zh_cn');$verified=@{}
+foreach($lang in $editions){
+ $folder=Join-Path $game $lang;$spec=$specs[$lang]
+ foreach($file in 'Data\Scripts.rvdata2','Audio\SE','Game.ini','steam_api.dll'){if(!(Test-Path -LiteralPath (Join-Path $folder $file))){throw "Missing original $lang file: $file"}}
+ $archive=Join-Path $folder 'Data\Scripts.rvdata2'
+ if((Get-FileHash -LiteralPath $archive).Hash -ne $spec.archiveSha256){throw "Unsupported $lang game version. Use the original Steam v3.0.0 files. Nothing has been changed."}
+ $patched=Patch-Archive ([IO.File]::ReadAllBytes($archive)) $spec
+ $audio=@(Get-ChildItem -LiteralPath (Join-Path $folder 'Audio\SE') -File -Recurse -Filter '*.wav'|Where-Object {$f=Read-WaveFormat $_.FullName;$f -and $f.IsPcm -and $f.Bits -in 24,32})
+ if(!$SkipAudioFix -and !$SkipLatencyFix){
+  foreach($item in $latency){
+   if($item.sourceAsset -notmatch '^Audio/SE/[^/\\]+\.(ogg|mp3)$' -or $item.targetAsset -ne ($item.sourceAsset -replace '\.[^.]+$','.wav')){throw 'Invalid latency target manifest.'}
+   $source=Join-Path $folder $item.sourceAsset
+   if(!(Test-Path -LiteralPath $source) -or (Get-FileHash -LiteralPath $source).Hash -ne $item.sourceSHA256 -or (Test-Path -LiteralPath (Join-Path $folder $item.targetAsset))){throw "Unexpected $lang sound: $($item.sourceAsset). Nothing has been changed."}
+  }
+ }
+ $verified[$lang]=@{archive=$patched;audio=$audio;source=$folder}
+ if(!$SkipAudioFix -and !$SkipLatencyFix){Write-Host "Verified $lang ($($spec.count) scripts, $($audio.Count) high-bit WAVs, $($latency.Count) latency targets)."}else{Write-Host "Verified $lang ($($spec.count) scripts, $($audio.Count) high-bit WAVs; latency targets skipped)."}
+}
+if($VerifyOnly){Write-Host 'Verification passed. No game files written.';return}
+if(!$Destination){$Destination=Join-Path $env:LOCALAPPDATA 'CradleSmooth'}
+$dest=[IO.Path]::GetFullPath($Destination)
+if($Interactive -and (Test-Path -LiteralPath $dest)){
+ $dest=$dest+'-'+(Get-Date -Format 'yyyyMMdd-HHmmss')
+ Write-Host 'An older install exists. Setup will use a new folder and preserve it.'
+}
+if((Is-Within $dest $game) -or (Is-Within $game $dest) -or (Is-Within $dest $runtime) -or (Is-Within $runtime $dest) -or (Is-Within $dest $PSScriptRoot) -or (Is-Within $PSScriptRoot $dest)){throw 'Choose an installation folder separate from the original game, mkxp-z and the patch download.'}
+if(Test-Path -LiteralPath $dest){throw 'Destination already exists. Choose a new folder to protect the previous patch and saves.'}
+# Include both language copies, runtime and audio conversion overhead.
+$driveRoot=[IO.Path]::GetPathRoot($dest)
+if($driveRoot -match '^[A-Za-z]:\\$'){
+ $drive=[IO.DriveInfo]::new($driveRoot)
+ if($drive.AvailableFreeSpace -lt 4GB){throw 'Not enough free disk space. Free at least 4 GiB (5 GB recommended) on the installation drive, then rerun setup.'}
+}
+$running=@(Get-Process -Name Game -ErrorAction SilentlyContinue|Where-Object {$_.Path -and (Is-Within $_.Path $game)})
+if($running.Count){throw 'Close the original game before installing so saves can be copied safely.'}
+$ffmpeg=$null
+if(!$SkipAudioFix -and !$SkipLatencyFix){$ffmpeg=Get-Ffmpeg;if(!$ffmpeg){$SkipLatencyFix=$true}}
+Write-Host ''
+Write-Host "Install to: $dest"
+Write-Host 'Both English and Simplified Chinese will share the copied Save folder.'
+if($SkipAudioFix){Write-Host 'WARNING: All audio fixes disabled.'}elseif($SkipLatencyFix){Write-Host 'High-bit WAV compatibility fix enabled; compressed-audio latency fix skipped.'}else{Write-Host 'All audio fixes enabled (including 48 slow-loading sound effects per language).'}
+if($Interactive){
+ $answer=Read-Host 'Press Enter to install, or type N to cancel'
+ if($answer -match '^[nN]'){throw 'Setup cancelled. Nothing was installed.'}
+}
+$parent=Split-Path -Parent $dest
+if(!(Test-Path -LiteralPath $parent)){New-Item -ItemType Directory -Path $parent -Force|Out-Null}
+$parent=Resolve-Dir $parent
+$stage=Join-Path $parent ('.CradleSmooth-installing-'+[Guid]::NewGuid().ToString('N'))
+if(!(Is-Within $stage $parent) -or (Test-Path -LiteralPath $stage)){throw 'Invalid staging path.'}
+New-Item -ItemType Directory -Path $stage|Out-Null
+try{
+ foreach($lang in $editions){
+  $record=$verified[$lang];$source=$record.source;$target=Join-Path $stage $lang
+  New-Item -ItemType Directory -Path $target|Out-Null
+  Write-Host "Copying $lang ..."
+  Get-ChildItem -LiteralPath $source -Directory -Force|Where-Object Name -ne 'Save'|ForEach-Object{
+   if($_.Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Unexpected reparse point in game: $($_.FullName)"}
+   Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force
+  }
+  foreach($name in @('Game.ini','Game.ico','Game.rvproj2','gamepad.json','patches.json','Roboto-Regular.ttf','steam_api.dll','System.rvdata2','.online_path_cache','.nomedia','.noscan','.nosearch')){$file=Join-Path $source $name;if(Test-Path -LiteralPath $file){Copy-Item -LiteralPath $file -Destination $target}}
+  Copy-Item -LiteralPath $exe -Destination (Join-Path $target 'Game.exe')
+  Copy-Item -LiteralPath (Join-Path $runtime 'stdlib') -Destination $target -Recurse
+  Copy-Item -LiteralPath (Join-Path $runtime 'scripts') -Destination $target -Recurse -Force
+  if(Test-Path -LiteralPath (Join-Path $runtime 'LICENSE.txt')){Copy-Item -LiteralPath (Join-Path $runtime 'LICENSE.txt') -Destination (Join-Path $target 'mkxp-z-LICENSE.txt')}
+  [IO.File]::WriteAllBytes((Join-Path $target 'Data\Scripts.rvdata2'),$record.archive)
+  Set-Content -LiteralPath (Join-Path $target 'steam_appid.txt') -Value '3469850' -Encoding ascii
+  Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'patch-hooks') -File -Filter '*.rb' | ForEach-Object{Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $target 'scripts\preload') -Force}
+  $post=@('scripts/preload/cradle_steam_probe.rb','scripts/preload/cradle_performance.rb')
+  $mode='both'
+  if($DisableExperimentalFixes){$mode='steps'}else{$post+=@('scripts/preload/cradle_animation_cleanup.rb')}
+  $post+=@('scripts/preload/cradle_runtime_diagnostics.rb','scripts/preload/cradle_language_picker.rb','scripts/preload/cradle_mod_loader.rb','scripts/preload/cradle_mute.rb')
+  $config=@{syncToRefreshrate=$false;preloadScript=@('scripts/preload/cradle_diagnostic.rb','scripts/preload/ruby_classic_wrap.rb','scripts/preload/mkxp_wrap.rb','scripts/preload/win32_wrap.rb');anyAltToggleFS=$true;enableReset=$false;displayFPS=$true;rgssVersion=3;useScriptNames=$true;fixedFramerate=0;dataPathApp='mkxp-steam';dataPathOrg='CradleSmoothPatch';execName='Game';vsync=$true;gameFolder='.';postloadScript=$post;renderer=4;windowTitle='Cradle of Nightmare - Smooth Patch';frameSkip=$false;smoothScaling=2;smoothScalingDown=1;bitmapSmoothScaling=1;bitmapSmoothScalingDown=1}
+  Set-Content -LiteralPath (Join-Path $target 'cradle-performance-mode.txt') -Value $mode -Encoding ascii
+  $config|ConvertTo-Json -Depth 10|Set-Content -LiteralPath (Join-Path $target 'mkxp.json') -Encoding utf8NoBOM
+  if(!$DisableExperimentalFixes){Set-Content -LiteralPath (Join-Path $target 'cradle-resource-cleanup.txt') -Value @('event_registry','map_banner','disposed_cache','enemy_gauge') -Encoding ascii; Set-Content -LiteralPath (Join-Path $target 'cradle-allocation-fix.txt') -Value 'enabled' -Encoding ascii}
+  if($EnableDiagnostics){foreach($flag in 'cradle-profile-enabled.txt','cradle-audio-profile-enabled.txt','cradle-heap-study.txt'){Set-Content -LiteralPath (Join-Path $target $flag) -Value 'enabled' -Encoding ascii}}
+  if(!$SkipAudioFix){
+   Write-Host "Normalizing $($record.audio.Count) high-bit WAVs..."
+   foreach($audio in $record.audio){$relative=[IO.Path]::GetRelativePath($source,$audio.FullName);$file=Join-Path $target $relative;$pcm="$file.pcm16.wav";Convert-WavePcm16 $file $pcm;Move-Item -LiteralPath $pcm -Destination $file -Force}
+   if(!$SkipLatencyFix){
+    Write-Host "Optimizing $($latency.Count) compressed sound effects..."
+    foreach($item in $latency){Convert-LatencyAudio $ffmpeg $target $item}
+    Update-AudioPathCache $target
+   }
+  }
+  if($EnableDiagnostics){Write-Host 'Building optional audio diagnostics inventory...';New-AudioInventory $target}
+ }
+ # Shared data-only mods, never copied from or applied to the original game.
+ $mods=Join-Path $stage 'Mods'
+ New-Item -ItemType Directory -Path $mods -Force | Out-Null
+ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'MODS.md') -Destination (Join-Path $mods 'README.md')
+ $save=Join-Path $game 'Save'
+ if(!$FreshSaves -and (Test-Path -LiteralPath $save)){Copy-Item -LiteralPath $save -Destination $stage -Recurse}else{New-Item -ItemType Directory -Path (Join-Path $stage 'Save')|Out-Null}
+ # Keep the exact runtime license, notices, and corresponding-source directions with the installed copy.
+ if($usingBundledRuntime){
+  $licenseDir=Join-Path $stage 'Third-party\mkxp-z'
+  New-Item -ItemType Directory -Path $licenseDir -Force | Out-Null
+  Get-ChildItem -LiteralPath $bundleDir -Force | Where-Object {$_.Name -ne 'mkxp-z.windows.cross.i686.dev-a8f9d9e.zip'} | ForEach-Object {Copy-Item -LiteralPath $_.FullName -Destination $licenseDir -Recurse -Force}
+ }
+ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LICENSE') -Destination (Join-Path $stage 'Patch-LICENSE.txt')
+ Write-Host 'Creating and checking the language launcher...'
+ Compile-Launcher $stage
+ $launch='"'+(Join-Path $dest 'CradleLanguageLauncher.exe')+'" %command%'
+ Set-Content -LiteralPath (Join-Path $stage 'Steam Launch Option.txt') -Value $launch -Encoding utf8NoBOM
+ Set-Content -LiteralPath (Join-Path $stage 'INSTALLATION.txt') -Value @('Smooth Patch is installed.','Steam > game Properties > General > Launch Options: paste the contents of Steam Launch Option.txt.','Enable the Steam Overlay and press Play. Select English or Chinese.','Alt+Enter toggles fullscreen; F8 toggles game audio mute.','Original Steam game and saves were not modified. This copy has its own shared Save folder.','To undo, clear Steam Launch Options and return to Steam Play. Back up this Save folder before deleting the patch.') -Encoding utf8NoBOM
+ $record=[ordered]@{version='2.2-mod-preview';modLoaderSchema=1;bundledRuntime=$usingBundledRuntime;source=$game;runtimeSha256=(Get-FileHash -LiteralPath $exe).Hash;editions=$editions;highBitWavFix=(!$SkipAudioFix);compressedAudioFix=(!$SkipAudioFix -and !$SkipLatencyFix);diagnostics=[bool]$EnableDiagnostics;experimental=(!$DisableExperimentalFixes)}
+ $record|ConvertTo-Json -Depth 4|Set-Content (Join-Path $stage 'install-manifest.json') -Encoding utf8NoBOM
+ if((Test-Path -LiteralPath $dest) -or !(Is-Within $stage $parent) -or !(Is-Within $dest $parent)){throw 'Install destination changed unexpectedly.'}
+ Move-Item -LiteralPath $stage -Destination $dest
+}catch{
+ Write-Host "Setup failed. Your original Steam game is untouched. The incomplete staging folder is: $stage" -ForegroundColor Yellow
+ throw
+}
+if(!$NoShortcut){
+ try{
+  $wsh=New-Object -ComObject WScript.Shell
+  $desktop=[Environment]::GetFolderPath('Desktop')
+  $shortcutPath=Join-Path $desktop 'Cradle of Nightmare - Smooth Patch.lnk'
+  if($Interactive -or !(Test-Path -LiteralPath $shortcutPath)){
+   $lnk=$wsh.CreateShortcut($shortcutPath);$lnk.TargetPath=Join-Path $dest 'CradleLanguageLauncher.exe';$lnk.WorkingDirectory=$dest;$lnk.IconLocation=(Join-Path $dest 'en_us\Game.ico');$lnk.Save()
+  }
+ }catch{Write-Warning "Couldn't create desktop shortcut: $($_.Exception.Message)"}
+}
+Write-Host ''
+Write-Host 'INSTALLED SUCCESSFULLY' -ForegroundColor Green
+Write-Host "Installed at: $dest"
+Write-Host 'Steam > game Properties > General > Launch Options. Paste this line, then press Play:'
+Write-Host $launch -ForegroundColor Cyan
+Write-Host 'Select English or Chinese. Alt+Enter toggles fullscreen; F8 toggles game audio mute.'
+if($Interactive){try{Set-Clipboard -Value $launch;Write-Host 'The launch option has been copied to your clipboard.'}catch{Write-Host "The launch option is also saved in Steam Launch Option.txt."}}
 
-  class ProbeBitmap
-    def initialize(disposed)
-      @disposed = disposed
-    end
-    def disposed?
-      @disposed
-    end
-  end
 
-  def self.prune(table, first, second)
-    [first, second].each do |bitmap|
-      next unless bitmap && table[bitmap] == 0 && bitmap.disposed?
-      table.delete(bitmap)
-    end
-  end
 
-  def self.cleanup(owner, first, second)
-    return unless first || second
-    return if @disabled[owner]
-    prune(owner.class_variable_get(:@@_reference_count), first, second)
-  rescue StandardError => error
-    # Only a failure in this optional cleanup is handled; the original method's
-    # exceptions still propagate normally. Disable the patch for this class if needed.
-    @disabled[owner] = true
-    CradleDiagnostic.log("animation cleanup disabled for #{owner}: #{error.class}: #{error.message}")
-  end
-
-  module BaseHook
-    def dispose_animation(*args, &block)
-      first = @ani_bitmap1
-      second = @ani_bitmap2
-      result = super(*args, &block)
-      CradleAnimationCleanup.cleanup(Sprite_Base, first, second)
-      result
-    end
-  end
-
-  module PictureHook
-    def dispose_animation(*args, &block)
-      first = @ani_bitmap1
-      second = @ani_bitmap2
-      result = super(*args, &block)
-      CradleAnimationCleanup.cleanup(Sprite_Picture, first, second)
-      result
-    end
-  end
-
-  def self.self_test
-    finished = ProbeBitmap.new(true)
-    shared = ProbeBitmap.new(false)
-    zero_but_live = ProbeBitmap.new(false)
-    unrelated = ProbeBitmap.new(true)
-    table = { finished => 0, shared => 2, zero_but_live => 0, unrelated => 0 }
-    prune(table, finished, shared)
-    prune(table, zero_but_live, nil)
-    prune(table, finished, finished)
-    raise 'disposed zero-count key retained' if table.key?(finished)
-    raise 'live/shared/unrelated key was changed' unless table == { shared => 2, zero_but_live => 0, unrelated => 0 }
-    CradleDiagnostic.log('animation cleanup self-test passed (only disposed zero-count entries removed)')
-  end
-
-  def self.install(owner, hook)
-    return if owner.ancestors.include?(hook)
-    unless owner.class_variable_defined?(:@@_reference_count) && owner.class_variable_get(:@@_reference_count).is_a?(Hash)
-      CradleDiagnostic.log("animation cleanup skipped: #{owner} reference table unavailable")
-      return
-    end
-    if owner.private_method_defined?(:dispose_animation)
-      hook.send(:private, :dispose_animation)
-    elsif owner.protected_method_defined?(:dispose_animation)
-      hook.send(:protected, :dispose_animation)
-    elsif !owner.public_method_defined?(:dispose_animation)
-      CradleDiagnostic.log("animation cleanup skipped: #{owner} disposal method unavailable")
-      return
-    end
-    owner.prepend(hook)
-    CradleDiagnostic.log("animation cleanup installed for #{owner}")
-  end
-end
-
-begin
-  CradleAnimationCleanup.self_test
-  CradleAnimationCleanup.install(Sprite_Base, CradleAnimationCleanup::BaseHook) if defined?(Sprite_Base)
-  CradleAnimationCleanup.install(Sprite_Picture, CradleAnimationCleanup::PictureHook) if defined?(Sprite_Picture)
-rescue StandardError => error
-  CradleDiagnostic.log("animation cleanup startup error: #{error.class}: #{error.message}")
-end
-'@ | Set-Content -LiteralPath (Join-Path $target 'scripts\preload\cradle_animation_cleanup.rb') -Encoding utf8NoBOM
-
-@'
-# Native engine diagnostic; no changes to game data.
-module CradleDiagnostic
-  PATH = File.expand_path("mkxp-test.log", Dir.pwd)
-  def self.log(msg)
-    File.open(PATH, "a") { |f| f.puts("[#{Time.now}] #{msg}") }
-  rescue StandardError
-  end
-end
-CradleDiagnostic.log("preload Ruby=#{RUBY_VERSION} platform=#{RUBY_PLATFORM} cwd=#{Dir.pwd}")
-CradleDiagnostic.log("Steam App ID=#{ENV['SteamAppId']} dll=#{File.file?('steam_api.dll')}")
-at_exit do
-  error = $!
-  CradleDiagnostic.log("exit #{error.class}: #{error.message}") if error
-  CradleDiagnostic.log(error.backtrace.first(8).join(" | ")) if error && error.backtrace
-end
-'@ | Set-Content -LiteralPath (Join-Path $target 'scripts\preload\cradle_diagnostic.rb') -Encoding utf8NoBOM
-
-@'
-# Optional local performance fixes, kept outside the original script archive.
-module CradlePerformance
-  MODE_PATH = File.expand_path('cradle-performance-mode.txt', Dir.pwd)
-  PROFILE_PATH = File.expand_path('cradle-profile-enabled.txt', Dir.pwd)
-  MODE = (File.read(MODE_PATH).strip rescue 'baseline')
-  def self.log(message)
-    CradleDiagnostic.log("performance: #{message}")
-  end
-  def self.install
-    log("mode=#{MODE}")
-    if %w[steps both].include?(MODE) && defined?(Game_Party)
-      unless Game_Party.method_defined?(:steps=)
-        Game_Party.class_eval { attr_writer :steps }
-      end
-      # Validate with an isolated object, never the current party/save.
-      probe = Game_Party.allocate
-      probe.steps = 60
-      raise 'step writer validation failed' unless probe.steps == 60
-      log('step writer validated on isolated object')
-    end
-    if %w[sprites both].include?(MODE) && defined?(Theo::AntiLag) && Theo::AntiLag.const_defined?(:Optimize_Sprite, false)
-      # Only visual off-screen updates. Do not change event simulation or collision.
-      Theo::AntiLag.send(:remove_const, :Optimize_Sprite)
-      Theo::AntiLag.const_set(:Optimize_Sprite, true)
-      log("sprite culling enabled=#{Theo::AntiLag::Optimize_Sprite}")
-    end
-  rescue StandardError => error
-    log("installation failed: #{error.class}: #{error.message}")
-    raise
-  end
-  module FrameProbe
-    def update(*args)
-      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      if @cradle_last_tick
-        dt = (now - @cradle_last_tick) * 1000.0
-        @cradle_sample ||= []
-        @cradle_sample << dt
-        if @cradle_sample.length >= 600
-          a = @cradle_sample.sort
-          map_id = defined?($game_map) && $game_map ? $game_map.map_id : nil
-          scene = defined?(SceneManager) && SceneManager.scene ? SceneManager.scene.class : nil
-          mean = a.sum / a.length
-          CradlePerformance.log(format('profile scene=%s map=%s fps=%.2f p50=%.2fms p95=%.2fms p99=%.2fms max=%.2fms >25ms=%d >50ms=%d', scene, map_id, 1000.0 / mean, a[299], a[569], a[593], a[-1], a.count { |v| v > 25 }, a.count { |v| v > 50 }))
-          @cradle_sample.clear
-        end
-      end
-      @cradle_last_tick = now
-      super(*args)
-    end
-  end
-end
-CradlePerformance.install
-if File.file?(CradlePerformance::PROFILE_PATH)
-  Graphics.singleton_class.prepend(CradlePerformance::FrameProbe)
-  CradlePerformance.log('optional frame interval probe enabled')
-end
-'@ | Set-Content -LiteralPath (Join-Path $target 'scripts\preload\cradle_performance.rb') -Encoding utf8NoBOM
-
-@'
-# Read-only Steam check; never awards, clears, or modifies achievements.
-CradleDiagnostic.log("postload reached: game scripts loaded")
-begin
-  if defined?(SteamUserStatsLite)
-    steam = SteamUserStatsLite.instance
-    CradleDiagnostic.log("Steam script initialized=#{steam.initted?}")
-    if steam.initted?
-      CradleDiagnostic.log("Steam license recognized=#{steam.is_subscribed.inspect}")
-      CradleDiagnostic.log("Steam achievement count=#{steam.get_num_achievements.inspect}")
-    end
-  else
-    CradleDiagnostic.log("Steam class unavailable")
-  end
-rescue StandardError => e
-  CradleDiagnostic.log("Steam probe exception #{e.class}: #{e.message}")
-end
-# Record the underlying bitmap exception rather than suppressing it.
-class Bitmap
-  alias cradle_probe_original_skip_init pre_skip_init
-  def pre_skip_init(*args)
-    cradle_probe_original_skip_init(*args)
-  rescue StandardError => e
-    CradleDiagnostic.log("bitmap failure args=#{args.inspect} #{e.class}: #{e.message} stack=#{e.backtrace.first(10).join(' | ')}")
-    raise
-  end
-end
-'@ | Set-Content -LiteralPath (Join-Path $target 'scripts\preload\cradle_steam_probe.rb') -Encoding utf8NoBOM
-$config=@{syncToRefreshrate=$false;preloadScript=@('scripts/preload/cradle_diagnostic.rb','scripts/preload/ruby_classic_wrap.rb','scripts/preload/mkxp_wrap.rb','scripts/preload/win32_wrap.rb');anyAltToggleFS=$true;enableReset=$false;displayFPS=$true;rgssVersion=3;useScriptNames=$true;fixedFramerate=0;dataPathApp='mkxp-steam';dataPathOrg='CradleSmoothPatch';execName='Game';vsync=$true;gameFolder='.';postloadScript=@('scripts/preload/cradle_steam_probe.rb','scripts/preload/cradle_performance.rb');renderer=4;windowTitle='Cradle of Nightmare - Smooth Patch';frameSkip=$false;smoothScaling=2;smoothScalingDown=1;bitmapSmoothScaling=1;bitmapSmoothScalingDown=1}
-$mode='both';if($DisableExperimentalFixes){$mode='steps'}else{$config.postloadScript+=@('scripts/preload/cradle_animation_cleanup.rb')};Set-Content -LiteralPath (Join-Path $target 'cradle-performance-mode.txt') -Value $mode -Encoding ascii;$config|ConvertTo-Json -Depth 10|Set-Content -LiteralPath (Join-Path $target 'mkxp.json') -Encoding utf8NoBOM
-if(!$SkipAudioFix){foreach($source in $audio){$relative=[IO.Path]::GetRelativePath($game,$source.FullName);$file=Join-Path $target $relative;$pcm="$file.pcm16.wav";Write-Host "Normalizing $relative";Convert-WavePcm16 $file $pcm;Move-Item -LiteralPath $pcm -Destination $file -Force};Write-Host "Normalized $($audio.Count) WAV sound effects using built-in PCM conversion."}
-Write-Host "Installed into: $target"
-Write-Host 'In Steam > Cradle of Nightmare > Properties > General > Launch Options, paste:'
-Write-Host ('"'+(Join-Path $target 'Game.exe')+'" %command%')
-Write-Host 'Launch using the Steam Play button. Clear the launch option to return to the original game.'
-
+} finally {
+ # Delete only the fresh temporary runtime created by this invocation, never a user-selected folder.
+ if($runtimeTemp -and $runtimeTempParent -and (Test-Path -LiteralPath $runtimeTemp)){
+  $resolved=Resolve-Dir $runtimeTemp
+  $expected=Join-Path $runtimeTempParent (Split-Path -Leaf $runtimeTemp)
+  if($resolved -eq $expected -and (Split-Path -Leaf $resolved) -match '^CradleSmooth-mkxp-[0-9a-f]{32}$' -and (Is-Within $resolved $runtimeTempParent) -and !((Get-Item -LiteralPath $resolved).Attributes -band [IO.FileAttributes]::ReparsePoint)){
+   try{Remove-Item -LiteralPath $resolved -Recurse -Force -ErrorAction Stop}catch{Write-Warning "Unable to clean temporary mkxp-z folder: $resolved"}
+  }else{Write-Warning "Unexpected runtime temp path; not removing it."}
+ }
+}

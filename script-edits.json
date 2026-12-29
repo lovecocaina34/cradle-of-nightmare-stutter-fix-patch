@@ -1,0 +1,208 @@
+{
+  "en_us": {
+    "changes": [
+      {
+        "index": 140,
+        "originalSha256": "AD85CE13A30D96A1BB472660B465E0D45BB96BFE5B2C1F00FCAD78E7EEC6BDF9",
+        "patchedSha256": "1D32C8219AD266DB70F9FB3A4E57C8DC4A035D74564CA2CD4072516EC45E9E72",
+        "edits": [
+          {
+            "offset": 3040,
+            "remove": 16,
+            "insert": "[rect[0], 1].max, [rect[1], 1].max"
+          }
+        ]
+      },
+      {
+        "index": 226,
+        "originalSha256": "4F9D813AC207CDA327990C5A68A65F6CCB430500BE8AE1F13C4A4E9CFB1AB802",
+        "patchedSha256": "44B1A4BF7F38BE6003CA6F3EB8AE96879E2DC9ECA32D3030FD9E825B309A2C21",
+        "edits": [
+          {
+            "offset": 11949,
+            "remove": 0,
+            "insert": "  def cradle_unshadowed_graphic\r\n    @bitmap[@char.direction]\r\n  end\r\n"
+          },
+          {
+            "offset": 19790,
+            "remove": 28,
+            "insert": "|| sy > 487 || sx + w < 0 ||"
+          },
+          {
+            "offset": 26598,
+            "remove": 0,
+            "insert": "  # Local rendering optimization: retain the original light and shadow appearance.\r\n  # Based on the performance investigation in Grokitach's CoN Android Port (GPL-2.0).\r\n"
+          },
+          {
+            "offset": 26623,
+            "remove": 71,
+            "insert": "surface = $game_map.light_surface\r\n    return if surface.nil? || surface.disposed? || surface.opacity == 0\r\n    bmp = surface.bitmap\r\n    bmp.clear\r\n    bm"
+          },
+          {
+            "offset": 26820,
+            "remove": 159,
+            "insert": "lantern = $game_map.lantern\r\n    return unless lantern.visible\r\n    x = lantern.x\r\n    y = lantern.y\r\n    r = "
+          },
+          {
+            "offset": 27044,
+            "remove": 308,
+            "insert": "shadows = $game_map.surfaces.select { |s| s.visible?(sx,sy) && s.within?(x,x+dr,y,y+dr) }\r\n    if shadows.empty?\r\n      bmp.blt(lantern.sx,lantern.sy,lantern.cradle_unshadowed_graphic,Rect.new(0,0,dr,dr),lantern.opacity)\r\n    else\r\n      @btr = lantern.get_graphic\r\n      begin\r\n        shadows.each { |s| s.render_shadow(x,y,sx,sy,r,@btr) }\r\n        bmp.blt(lantern.sx,lantern.sy,@btr,Rect.new(0,0,dr,dr),lantern.opacity)\r\n      ensure\r\n        @btr.dispose if @btr && !@btr.disposed?\r\n        @btr = nil\r\n      end\r\n    end"
+          }
+        ]
+      },
+      {
+        "index": 323,
+        "originalSha256": "EDC3D8B1B399A4888E1D8772BBC012C5408A1B12E2C5C457D6C0F711415F5E68",
+        "patchedSha256": "4931C58BE37B2BAF16D63C3DCB17C1371FE1A4F5AADFF8102483CAEE9DA37BD5",
+        "edits": [
+          {
+            "offset": 2366,
+            "remove": 0,
+            "insert": "    unless visible\r\n      @cradle_hud_key = nil\r\n      return\r\n    end\r\n    key = [contents.object_id, $game_variables[23], $game_variables[293]]\r\n    return if @cradle_hud_key == key\r\n    @cradle_hud_key = key\r\n"
+          }
+        ]
+      },
+      {
+        "index": 360,
+        "originalSha256": "691F53086F674BC6E4A13BB1C712A4542C866C14A08FDB3674BBF93FF3B2586B",
+        "patchedSha256": "884F9A02DBD4A40377BEE9F0CE4BC07888116D7B702FEC64753B19CFED2D97BC",
+        "edits": [
+          {
+            "offset": 2,
+            "remove": 7824,
+            "insert": "Local mkxp-z compatibility: native runtime handles fullscreen and window sizing.\n"
+          }
+        ]
+      },
+      {
+        "index": 406,
+        "originalSha256": "53675A71F0CD52034661B1B5B5E0A0A52F717D50782383B88B29F1F4D668DBC3",
+        "patchedSha256": "B86A5100BBAC31B4B991495FA9D59851BC0EA25C6F0F473AFF9C104B2A2D9D60",
+        "edits": [
+          {
+            "offset": 241,
+            "remove": 113,
+            "insert": "\n    true"
+          }
+        ]
+      },
+      {
+        "index": 408,
+        "originalSha256": "E5F1183A695748A1AE047AB5EC2FA44313E2F1E3D04FE97323FFA45C5F177A8E",
+        "patchedSha256": "041C7E14F63825DC6A380E7AE387E0A342581E76495FF5BBADC221D9470B39AD",
+        "edits": [
+          {
+            "offset": 1,
+            "remove": 848,
+            "insert": " Local mkxp-z compatibility: configuration disables F12 reset; no RGSS-specific DLL hook.\n"
+          }
+        ]
+      }
+    ],
+    "count": 413,
+    "archiveSha256": "87F622F241E532B536387CADAFD53CFCBB7085732B13B57DB4627C0E2A13CF52"
+  },
+  "zh_cn": {
+    "changes": [
+      {
+        "index": 140,
+        "originalSha256": "AD85CE13A30D96A1BB472660B465E0D45BB96BFE5B2C1F00FCAD78E7EEC6BDF9",
+        "patchedSha256": "1D32C8219AD266DB70F9FB3A4E57C8DC4A035D74564CA2CD4072516EC45E9E72",
+        "edits": [
+          {
+            "offset": 3040,
+            "remove": 16,
+            "insert": "[rect[0], 1].max, [rect[1], 1].max"
+          }
+        ]
+      },
+      {
+        "index": 226,
+        "originalSha256": "4F9D813AC207CDA327990C5A68A65F6CCB430500BE8AE1F13C4A4E9CFB1AB802",
+        "patchedSha256": "44B1A4BF7F38BE6003CA6F3EB8AE96879E2DC9ECA32D3030FD9E825B309A2C21",
+        "edits": [
+          {
+            "offset": 11949,
+            "remove": 0,
+            "insert": "  def cradle_unshadowed_graphic\r\n    @bitmap[@char.direction]\r\n  end\r\n"
+          },
+          {
+            "offset": 19790,
+            "remove": 28,
+            "insert": "|| sy > 487 || sx + w < 0 ||"
+          },
+          {
+            "offset": 26598,
+            "remove": 0,
+            "insert": "  # Local rendering optimization: retain the original light and shadow appearance.\r\n  # Based on the performance investigation in Grokitach's CoN Android Port (GPL-2.0).\r\n"
+          },
+          {
+            "offset": 26623,
+            "remove": 71,
+            "insert": "surface = $game_map.light_surface\r\n    return if surface.nil? || surface.disposed? || surface.opacity == 0\r\n    bmp = surface.bitmap\r\n    bmp.clear\r\n    bm"
+          },
+          {
+            "offset": 26820,
+            "remove": 159,
+            "insert": "lantern = $game_map.lantern\r\n    return unless lantern.visible\r\n    x = lantern.x\r\n    y = lantern.y\r\n    r = "
+          },
+          {
+            "offset": 27044,
+            "remove": 308,
+            "insert": "shadows = $game_map.surfaces.select { |s| s.visible?(sx,sy) && s.within?(x,x+dr,y,y+dr) }\r\n    if shadows.empty?\r\n      bmp.blt(lantern.sx,lantern.sy,lantern.cradle_unshadowed_graphic,Rect.new(0,0,dr,dr),lantern.opacity)\r\n    else\r\n      @btr = lantern.get_graphic\r\n      begin\r\n        shadows.each { |s| s.render_shadow(x,y,sx,sy,r,@btr) }\r\n        bmp.blt(lantern.sx,lantern.sy,@btr,Rect.new(0,0,dr,dr),lantern.opacity)\r\n      ensure\r\n        @btr.dispose if @btr && !@btr.disposed?\r\n        @btr = nil\r\n      end\r\n    end"
+          }
+        ]
+      },
+      {
+        "index": 323,
+        "originalSha256": "EDC3D8B1B399A4888E1D8772BBC012C5408A1B12E2C5C457D6C0F711415F5E68",
+        "patchedSha256": "4931C58BE37B2BAF16D63C3DCB17C1371FE1A4F5AADFF8102483CAEE9DA37BD5",
+        "edits": [
+          {
+            "offset": 2366,
+            "remove": 0,
+            "insert": "    unless visible\r\n      @cradle_hud_key = nil\r\n      return\r\n    end\r\n    key = [contents.object_id, $game_variables[23], $game_variables[293]]\r\n    return if @cradle_hud_key == key\r\n    @cradle_hud_key = key\r\n"
+          }
+        ]
+      },
+      {
+        "index": 360,
+        "originalSha256": "691F53086F674BC6E4A13BB1C712A4542C866C14A08FDB3674BBF93FF3B2586B",
+        "patchedSha256": "884F9A02DBD4A40377BEE9F0CE4BC07888116D7B702FEC64753B19CFED2D97BC",
+        "edits": [
+          {
+            "offset": 2,
+            "remove": 7824,
+            "insert": "Local mkxp-z compatibility: native runtime handles fullscreen and window sizing.\n"
+          }
+        ]
+      },
+      {
+        "index": 382,
+        "originalSha256": "2238BBE8534B0E3D060381BDE3600AAEB251208FA4358E828832E490BD4E95CD",
+        "patchedSha256": "87C979F27474EF00B57C514EA9D86D61AF2608C11B6AEFC5988C002E46DCE432",
+        "edits": [
+          {
+            "offset": 241,
+            "remove": 113,
+            "insert": "\n    true"
+          }
+        ]
+      },
+      {
+        "index": 383,
+        "originalSha256": "E5F1183A695748A1AE047AB5EC2FA44313E2F1E3D04FE97323FFA45C5F177A8E",
+        "patchedSha256": "3AC715324495E2202F6FCB4B5909D5E98F1C03D6ACC4D8D964E1CE4F35A9855B",
+        "edits": [
+          {
+            "offset": 1,
+            "remove": 848,
+            "insert": " Local mkxp-z compatibility: runtime configuration handles F12 reset and fullscreen.\n"
+          }
+        ]
+      }
+    ],
+    "count": 388,
+    "archiveSha256": "D29567A9F72663BAE37DD58838F8A059B9199F368EFBB66FB81D96668F18B777"
+  }
+}
