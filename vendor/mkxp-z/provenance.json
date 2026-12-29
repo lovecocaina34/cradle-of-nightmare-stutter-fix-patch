@@ -1,0 +1,14 @@
+{
+  "name": "mkxp-z",
+  "version": "2.4.2",
+  "build": "mkxp-z.windows.cross.i686.dev-a8f9d9e",
+  "commit": "a8f9d9ee331034b7778d0f6c3a5603de8b87388f",
+  "workflow": "https://github.com/mkxp-z/mkxp-z/actions/runs/44971132051",
+  "archive": "mkxp-z.windows.cross.i686.dev-a8f9d9e.zip",
+  "archiveSHA256": "D258080B0929FD2F0BEBB2374832C581A245576F7A036524A1135ECFB13EB63D",
+  "executableSHA256": "233170C03B2C3B3E31B644ECFBE1A528E9A956BB6A82D283899D7E45FCD10695",
+  "sourceArchive": "mkxp-z.source-with-dependencies.dev-a8f9d9e.tar.zst",
+  "sourceSHA256": "31E7B0BBCBC9CD10CBE78E793EAA44AE3263FD3E7D6556882C8A73FCCC6B2D27",
+  "license": "GPL-3.0-only as stated by the official binary artifact",
+  "runtimeModified": false
+}
