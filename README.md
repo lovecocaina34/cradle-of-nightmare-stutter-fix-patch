@@ -11,8 +11,8 @@ I recommend that you run this repo through an AI coding agent like codex or clau
 **Simplified:**
 
 - Have a copy of the [Game](https://store.steampowered.com/app/3469850/Cradle_of_Nightmare_Flowers_to_you/)
-- Download/Extract zip file
-- 2 gigs free space
+- Download/Extract the [latest patch ZIP](https://github.com/lovecocaina34/cradle-of-nightmare-stutter-fix-patch/releases/tag/v2.2-preview)
+- 5 GB free space (recommended)
 - Run install.cmd
 - Copy/Paste the cmd generated path on steam > library > CoN > Properties > Launch options and paste
 - Launch game!
@@ -40,3 +40,15 @@ In the case the game gets a steam update, I have no idea if this patch will stil
 **Disclaimer:**
 
 I am not a developer! that's why it feels weird being able to make something like a repo on github and posting it for other people, if you have access to AI you can genuinely do anything you want.
+
+
+## v2.2 preview
+
+[**Download the latest patch ZIP here**](https://github.com/lovecocaina34/cradle-of-nightmare-stutter-fix-patch/releases/tag/v2.2-preview). Extract `Cradle-Smooth-Patch-v2.2-preview.zip` and run `Install.cmd`. The tested mkxp-z runtime is bundled; no separate download is needed. Allow about 5 GB of free disk space for the bilingual install.
+
+- **F8**: mute/unmute the game.
+- **Alt+Enter**: fullscreen toggle.
+- English and Simplified Chinese supported.
+- [Outfit mod documentation](MODS.md).
+
+Development preview: F8 has passed simulated tests, but real audio output and the bilingual Steam launcher still need live testing.
