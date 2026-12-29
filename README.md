@@ -10,6 +10,7 @@ I recommend that you run this repo through an AI coding agent like codex or clau
 
 **Simplified:**
 
+- Have a copy of the [Game](https://store.steampowered.com/app/3469850/Cradle_of_Nightmare_Flowers_to_you/)
 - Download/Extract zip file
 - 2 gigs free space
 - Run install.cmd
