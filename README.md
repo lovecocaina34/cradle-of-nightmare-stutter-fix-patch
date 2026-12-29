@@ -1,3 +1,7 @@
+<p align="center">
+<img width="460" height="215" alt="image" src="https://github.com/user-attachments/assets/b1b5f1e6-f4be-472f-829c-5f59e550a814" />
+</p>
+  
 # Cradle of Nightmare — mkxp-z Smooth Patch
 
 **Installation:**
@@ -9,18 +13,22 @@ I recommend that you run this repo through an AI coding agent like codex or clau
 - Download/Extract zip file
 - 2 gigs free space
 - Run install.cmd
-- Reconfigure steam launch path to patched .exe
-- Play
+- Copy/Paste the cmd generated path on steam > library > CoN > Properties > Launch options and paste
+- Launch game!
 
 **Full:** [READMEAI](READMEAI.md).
 
-**Features:**
+# Features:
+
 - Fixes the unbearable lag and fps stutters
 - Fixes overtime lag accumulation from cache
 - Fixes the resolution switching, making the game behave like a modern window
 - Fixes steam overlay
+- Mod loader, we got custom outfits working for now
 
 **Side notes:**
+
+Due to the rpgmaker engine switch, rarely, you might find audio files that don't work as intended, I'm fixing them as I find them.
 
 If you find any bugs then feedback is always welcome,
 
