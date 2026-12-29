@@ -4,7 +4,15 @@
 
 I recommend that you run this repo through an AI coding agent like codex or claude code for easy install.
 
-otherwise, follow the steps in [READMEAI](READMEAI.md).
+**Simplified:**
+
+- Download/Extract zip file
+- 2 gigs free space
+- Run install.cmd
+- Reconfigure steam launch path to patched .exe
+- Play
+
+**Full:** [READMEAI](READMEAI.md).
 
 **Features:**
 - Fixes the unbearable lag and fps stutters
