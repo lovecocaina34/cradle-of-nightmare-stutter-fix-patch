@@ -4,7 +4,7 @@ The runtime shipped alongside this patch is the unmodified official mkxp-z 2.4.2
 
 ## Obtain the matching complete source at no charge
 
-From the same public Cradle Smooth Patch v2.3-preview release that provides Cradle-Smooth-Patch-v2.3-preview.zip, download **mkxp-z.source-with-dependencies.dev-a8f9d9e.tar.zst**. The source asset is hosted alongside the installer, not inside it. Release location: https://github.com/lovecocaina34/cradle-of-nightmare-stutter-fix-patch/releases/tag/v2.3-preview
+From the same public Cradle Smooth Patch v2.4-preview release that provides Cradle-Smooth-Patch-v2.4-preview.zip, download **mkxp-z.source-with-dependencies.dev-a8f9d9e.tar.zst**. The source asset is hosted alongside the installer, not inside it. Release location: https://github.com/lovecocaina34/cradle-of-nightmare-stutter-fix-patch/releases/tag/v2.4-preview
 
 The complete upstream Meson source distribution includes the exact commit, build instructions, dependency sources, dependency patches, and build control files. It can be unpacked using a current version of tar with zstd support. See the upstream README and .github/workflows/autobuild.yml for build instructions. The workflow ran Meson release build with the Windows i686 cross-file, strip and LTO enabled.
 
