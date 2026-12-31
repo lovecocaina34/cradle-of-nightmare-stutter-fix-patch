@@ -1,5 +1,5 @@
 <p align="center">
-<img width="460" height="215" alt="image" src="https://github.com/user-attachments/assets/b1b5f1e6-f4be-472f-829c-5f59e550a814" />
+<img width="460" height="215" alt="image" src="https://github.com/user-attachments/assets/2fd15bab-e306-4844-a130-3135e3b06efa" />
 </p>
 
 # Cradle of Nightmare — mkxp-z Smooth Patch
