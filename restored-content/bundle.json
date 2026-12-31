@@ -1,0 +1,47 @@
+{
+  "sourceManifest": "4209558294980981136",
+  "appId": 3469850,
+  "depotId": 3469851,
+  "files": [
+    {
+      "path": "Data/Items.rvdata2",
+      "bytes": 1010,
+      "sha256": "05a0e84e120cef05b735f0d2948c42288e87d7741c4caa8bcabde8b216f5ecd8"
+    },
+    {
+      "path": "Data/Armors.rvdata2",
+      "bytes": 801,
+      "sha256": "a07caa8cdc74f15ee8b43ec1add0358a4e2d4fb7d8a8b717d04a637cccf37bf9"
+    },
+    {
+      "path": "Data/MapInfos.rvdata2",
+      "bytes": 179,
+      "sha256": "37d2261a25960f3901d5607f99490d4cf01220f0c4676cc825a88bd5c40e765e"
+    },
+    {
+      "path": "Data/Map039.rvdata2",
+      "bytes": 3494,
+      "sha256": "443b268c20f3bf8bb8786867ec0595e1694ffd43bceb7baab50e2bc7e75627de"
+    },
+    {
+      "path": "Data/Map254.rvdata2",
+      "bytes": 2371,
+      "sha256": "217b9b5fcd266fb921001f041e6acde37f40b234153ec48f8c79dfa511d8f367"
+    },
+    {
+      "path": "Data/Map450.rvdata2",
+      "bytes": 23265,
+      "sha256": "7a44790326b54dffd0c7122da847c2dee86d79ea516068046ba2a6a3f9a39cbd"
+    },
+    {
+      "path": "Data/Map453.rvdata2",
+      "bytes": 8520,
+      "sha256": "4901c0413f32b69a74da3eba933cb72e4b5c9958f3154245de4a61a61c2a0a5d"
+    },
+    {
+      "path": "Graphics/Characters/乐晴-蕾克.png",
+      "bytes": 90162,
+      "sha256": "913e012f179fd50c051f91b57a69c6dba210a686486bc43fb3594e37af687c26"
+    }
+  ]
+}
