@@ -3,13 +3,16 @@
 # and low-frequency heap censuses in a separate, per-launch text file.
 module CradleProfiler
   ENABLE_PATH = File.expand_path('cradle-profile-enabled.txt', Dir.pwd)
+  LIGHT_PATH = File.expand_path('cradle-profile-lite.txt', Dir.pwd)
   EXCEPTIONS_PATH = File.expand_path('cradle-profile-exceptions.txt', Dir.pwd)
   NATIVE_MEMORY_PATH = File.expand_path('cradle-profile-native-memory.txt', Dir.pwd)
   INTERVAL = 10.0
   CENSUS_INTERVAL = 60.0
   MAX_FRAMES = 1200
   MIB = 1024.0 * 1024.0
-  @enabled = File.file?(ENABLE_PATH)
+  @full = File.file?(ENABLE_PATH)
+  @lite = !@full && File.file?(LIGHT_PATH)
+  @enabled = @full || @lite
   @frames = []
   @raw_frames = []
   @graphics_ms = []
@@ -51,6 +54,16 @@ module CradleProfiler
     def self.install
       return false unless RUBY_PLATFORM =~ /mingw|mswin/i
       require 'fiddle'
+      # The bundled static Fiddle extension may omit its Ruby-side thread
+      # error accessors. Define only missing accessors, just as the mute hook
+      # does, before calling the read-only current-process memory API.
+      { win32_last_error: :__FIDDLE_WIN32_LAST_ERROR__,
+        win32_last_socket_error: :__FIDDLE_WIN32_LAST_SOCKET_ERROR__,
+        last_error: :__FIDDLE_LAST_ERROR__ }.each do |name, storage|
+        writer = "#{name}=".to_sym
+        Fiddle.define_singleton_method(name) { Thread.current[storage] } unless Fiddle.respond_to?(name)
+        Fiddle.define_singleton_method(writer) { |value| Thread.current[storage] = value } unless Fiddle.respond_to?(writer)
+      end
       abi = if Fiddle::SIZEOF_VOIDP == 4
         return false unless Fiddle::Function.const_defined?(:STDCALL)
         Fiddle::Function::STDCALL
@@ -378,6 +391,7 @@ module CradleProfiler
     fields.merge!(gc_snapshot(now))
     fields.merge!(WindowsMemory.read) if @native_memory
     fields.merge!(errors_snapshot)
+    fields.merge!(CradleEventFastpath.metrics) if defined?(CradleEventFastpath)
     if defined?(CradleResourceCleanup)
       CradleResourceCleanup.metrics.each { |key, value| fields["cleanup_#{key}"] = value }
     end
@@ -416,7 +430,7 @@ module CradleProfiler
     if started - @segment_started >= INTERVAL || @frames.length >= MAX_FRAMES
       flush_frames(started, 'interval')
     end
-    if !@last_resource || started - @last_resource >= INTERVAL
+    if !@last_resource || started - @last_resource >= (@lite ? 30.0 : INTERVAL)
       resource_snapshot(started)
       @last_resource = started
       # The earlier multi-pass wrapper census was visibly expensive on a
@@ -424,7 +438,7 @@ module CradleProfiler
       # creating periodic hitching during active map or battle gameplay.
       census_due = !@last_census || started - @last_census >= @census_interval
       gameplay = %w[Scene_Map Scene_Battle].include?(context[0].to_s)
-      if census_due && (@census_interval <= CENSUS_INTERVAL || !gameplay)
+      if !@lite && census_due && (@census_interval <= CENSUS_INTERVAL || !gameplay)
         cost = census(started)
         @last_census = started
         if cost.is_a?(Numeric) && cost > 12.0 && @census_interval < 300.0
@@ -471,8 +485,9 @@ module CradleProfiler
     # cleanup instrumentation works without them or any native sidecar.
     @native_memory = File.file?(NATIVE_MEMORY_PATH) && WindowsMemory.install
     @last_census = @started - CENSUS_INTERVAL + INTERVAL
-    log_line('START', version: 1, pid: Process.pid, ruby: RUBY_VERSION, platform: RUBY_PLATFORM,
-      frame_interval_s: INTERVAL, census_interval_s: CENSUS_INTERVAL, native_memory: @native_memory,
+    log_line('START', version: 2, mode: @lite ? 'light' : 'full', pid: Process.pid, ruby: RUBY_VERSION, platform: RUBY_PLATFORM,
+      frame_interval_s: INTERVAL, resource_interval_s: (@lite ? 30.0 : INTERVAL),
+      census_interval_s: (@lite ? 0.0 : CENSUS_INTERVAL), native_memory: @native_memory,
       exception_trace: File.file?(EXCEPTIONS_PATH),
       note: 'frame intervals are Graphics.update call intervals, not GPU presentation timestamps; bitmap MiB are RGBA estimates')
     # Optional exception tracing is disabled by default; a separate marker

@@ -525,6 +525,9 @@ module CradleMods
         if new_items.is_a?(Array)
           new_items.delete_if { |entry| entry.is_a?(Array) && missing_ref?(entry[1], missing) }
         end
+        if defined?(CradleItemSort)
+          changed = CradleItemSort.strip_missing_mods(container, missing) || changed
+        end
       end
       actors = contents[:actors] && contents[:actors].instance_variable_get(:@data)
       if actors.is_a?(Array)
@@ -755,6 +758,10 @@ module CradleMods
     end
 
     def face(name)
+      # The stock map HUD explicitly treats a missing small portrait as nil
+      # and scales the corresponding full-face cell. Avoid its known missing
+      # file exception for our aliases; the rendered fallback stays identical.
+      return nil if name.is_a?(String) && name.match?(/\ACMOD_(?:companion_)?face_\d+_s\z/)
       companion = CradleMods.mod_for_asset(name, /\ACMOD_companion_face_(\d+)\z/)
       return load_bitmap('', CradleMods.virtual_path(companion, 'companion-face.png')) if companion && companion[:companion_face]
       return super(CradleMods::COMPANION_FACE) if name.is_a?(String) && name.match?(/\ACMOD_companion_face_\d+\z/)
