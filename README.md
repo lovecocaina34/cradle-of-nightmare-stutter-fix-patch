@@ -11,7 +11,7 @@ I recommend that you run this repo through an AI coding agent like codex or clau
 **Simplified:**
 
 - Have a copy of the [Game](https://store.steampowered.com/app/3469850/Cradle_of_Nightmare_Flowers_to_you/)
-- Download/Extract the [latest patch ZIP](https://github.com/lovecocaina34/cradle-of-nightmare-stutter-fix-patch/releases/tag/v2.3-preview)
+- Download/Extract the [latest patch ZIP](https://github.com/lovecocaina34/cradle-of-nightmare-stutter-fix-patch/releases/tag/v2.4-preview)
 - 5 GB free space (recommended)
 - Run install.cmd
 - Copy/Paste the cmd generated path on steam > library > CoN > Properties > Launch options and paste
