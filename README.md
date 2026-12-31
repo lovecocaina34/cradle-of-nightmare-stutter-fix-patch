@@ -25,6 +25,7 @@ I recommend that you run this repo through an AI coding agent like codex or clau
 - Fixes overtime lag accumulation from cache
 - Fixes the resolution switching, making the game behave like a modern window
 - Fixes steam overlay
+- Some QoL changes
 - Mod loader, we got custom outfits working for now
 
 **Side notes:**
