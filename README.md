@@ -31,7 +31,7 @@ Simplified instructions should be enough to get you by,
 
 https://github.com/user-attachments/assets/20d97f28-ebde-43f4-ad65-60766b113954
 
-**Side notes:**
+## Side notes:
 
 Due to the rpgmaker engine switch, rarely, you might find audio files that don't work as intended, I'm fixing them as I find them.
 
