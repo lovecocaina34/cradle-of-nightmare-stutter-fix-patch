@@ -100,13 +100,23 @@ module CradleSaveTransfer
       id.is_a?(Integer) && ID_RANGE.include?(id)
     end
 
+    def restored_active?; defined?(CradleRestoredContent) && CradleRestoredContent.enabled?; end
+    def restored_ref?(value)
+      return false unless restored_active?
+      if value.is_a?(Game_BaseItem)
+        id = value.instance_variable_get(:@item_id)
+        return (value.is_armor? && id == 423) || (value.is_item? && id == 367)
+      end
+      (value.is_a?(RPG::Armor) && value.id == 423) || (value.is_a?(RPG::Item) && value.id == 367)
+    end
     def custom_ref?(value)
+      return true if restored_ref?(value)
       (value.is_a?(Game_BaseItem) && value.is_armor? && reserved?(value.instance_variable_get(:@item_id))) ||
         (value.is_a?(RPG::Armor) && reserved?(value.id))
     end
 
     def mod_string?(value)
-      value.is_a?(String) && (value.match?(MOD_STRING) || value.include?('__cradle_mods/'))
+      value.is_a?(String) && (value.match?(MOD_STRING) || value.include?('__cradle_mods/') || (restored_active? && value == CradleRestoredContent::GRAPHIC))
     end
 
     def actor_data(contents, id)
@@ -157,13 +167,20 @@ module CradleSaveTransfer
     def clean(bytes)
       header, preview, contents = load_save_bytes(bytes)
       modified = false
+      if restored_active? && CradleRestoredContent::AFFECTED.include?(contents[:map].instance_variable_get(:@map_id))
+        raise 'Leave restored areas and resave before exporting to the original game.'
+      end
       # Remove custom inventory and notification entries BEFORE clearing Game_BaseItem references.
       [contents[:party], contents[:storehouse]].compact.each do |container|
         armors = container.instance_variable_get(:@armors)
         if armors.is_a?(Hash)
           size = armors.size
-          armors.delete_if { |id, _| reserved?(id) }
+          armors.delete_if { |id, _| reserved?(id) || (restored_active? && id == 423) }
           modified ||= size != armors.size
+        end
+        if restored_active?
+          items = container.instance_variable_get(:@items)
+          modified = true if items.is_a?(Hash) && items.delete(367)
         end
         entries = container.instance_variable_get(:@new_items)
         if entries.is_a?(Array)
@@ -405,7 +422,7 @@ module CradleSaveTransfer
   module InputHook
     def update(*args)
       result = super
-      if Input.trigger?(CradleSaveTransfer::KEY) && SceneManager.scene_is?(Scene_Title)
+      if Input.trigger?(CradleSaveTransfer::KEY) && SceneManager.scene_is?(Scene_Title) && !(defined?(CradleSettingsHub) && CradleSettingsHub.open?)
         CradleSaveTransfer.open_menu
       end
       result

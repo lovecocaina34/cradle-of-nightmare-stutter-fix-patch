@@ -9,9 +9,9 @@ module CradleTitleControls
   HEIGHT = 25
   def self.lines(locale)
     if locale == 'zh_cn'
-      ['Alt+Enter 全屏  /  F7 存档传输  /  F8 静音', 'F1 设置  /  F2 帧率  /  F6 收藏  /  F9 返回标题']
+      ['F1 按键与设置  /  F8 静音  /  Alt+Enter 全屏']
     else
-      ['Alt+Enter Fullscreen  /  F7 Save Transfer  /  F8 Mute', 'F1 Settings  /  F2 FPS  /  F6 Favourite  /  F9 Title']
+      ['F1 Controls & Settings  /  F8 Mute  /  Alt+Enter Fullscreen']
     end
   end
   def self.build(locale)
@@ -27,8 +27,7 @@ module CradleTitleControls
     while bitmap.font.size > 10 && text.any? { |line| bitmap.text_size(line).width > WIDTH - 16 }
       bitmap.font.size -= 1
     end
-    bitmap.draw_text(3, -1, WIDTH - 15, 13, text[0], 2)
-    bitmap.draw_text(3, 12, WIDTH - 15, 13, text[1], 2)
+    bitmap.draw_text(3, 0, WIDTH - 15, HEIGHT, text[0], 2)
     bitmap
   end
   module TitleHook
