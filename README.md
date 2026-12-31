@@ -29,6 +29,8 @@ Simplified instructions should be enough to get you by,
 - Mod loader, custom outfits changing sprites: [GRIMM MOD](https://github.com/lovecocaina34/cradle-of-nightmare-stutter-fix-patch/blob/6343d71a52d1dec830853a0a32e6121b367f6025/grimm.rar)
 - Deleted content restored
 
+https://github.com/user-attachments/assets/20d97f28-ebde-43f4-ad65-60766b113954
+
 **Side notes:**
 
 Due to the rpgmaker engine switch, rarely, you might find audio files that don't work as intended, I'm fixing them as I find them.
