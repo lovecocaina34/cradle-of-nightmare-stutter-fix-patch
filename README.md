@@ -39,12 +39,12 @@ Though what I'd highly recommend you do if you have a coding agent: Use this pat
 
 In the case the game gets a steam update, I have no idea if this patch will still work, again just tell claude to update the patch and he will do magic.
 
-**Disclaimer:**
-
-I am not a developer! that's why it feels weird being able to make something like a repo on github and posting it for other people, if you have access to AI you can genuinely do anything you want.
-
 ## Credits
 
 - [Cradle of Nightmare: Flowers to You](https://store.steampowered.com/app/3469850/) — Original game.
 - [Grokitach](https://github.com/Grokitach) — Android port and optimization research.
 - [Yeongwonhan-Jeolmang](https://github.com/Yeongwonhan-Jeolmang/cradle-of-nightmare-restored-content) — Cut content restoration.
+
+**Disclaimer:**
+
+I am not a developer! that's why it feels weird being able to make something like a repo on github and posting it for other people, if you have access to AI you can genuinely do anything you want.
