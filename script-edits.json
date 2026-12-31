@@ -2,6 +2,30 @@
   "en_us": {
     "changes": [
       {
+        "edits": [
+          {
+            "insert": "result = (defined?(CradleEventFastpath) && CradleEventFastpath.cached?(:condition, @params[1])) ? CradleEventFastpath.run(self, :condition, @params[1]) : eval(@params[1])",
+            "remove": 25,
+            "offset": 17553
+          }
+        ],
+        "index": 41,
+        "originalSha256": "ABB75754DCE900E7EEC96169AFE836B828898749007CEDC081A2D02C7CA7AC2C",
+        "patchedSha256": "BC53C250B883F3D28169EA2022630D3676EF1506185A7C037406A21D0458D047"
+      },
+      {
+        "edits": [
+          {
+            "insert": "(defined?(CradleEventFastpath) && CradleEventFastpath.cached?(:command, script)) ? CradleEventFastpath.run(self, :command, script) : eval(script)",
+            "remove": 12,
+            "offset": 1150
+          }
+        ],
+        "index": 127,
+        "originalSha256": "1B3848CD3D2886ED1EA876F4F2ED10E26BFF17863D01A4F8F8E7BBFD0925AE0D",
+        "patchedSha256": "E48524BDF1906AA52CD267772A80223F94719EEF4F11C2ABB9A1694A943E4F50"
+      },
+      {
         "index": 140,
         "originalSha256": "AD85CE13A30D96A1BB472660B465E0D45BB96BFE5B2C1F00FCAD78E7EEC6BDF9",
         "patchedSha256": "1D32C8219AD266DB70F9FB3A4E57C8DC4A035D74564CA2CD4072516EC45E9E72",
@@ -61,6 +85,33 @@
             "insert": "    unless visible\r\n      @cradle_hud_key = nil\r\n      return\r\n    end\r\n    key = [contents.object_id, $game_variables[23], $game_variables[293]]\r\n    return if @cradle_hud_key == key\r\n    @cradle_hud_key = key\r\n"
           }
         ]
+      },
+      {
+        "edits": [
+          {
+            "insert": "sub_data = text == \"0\" ? 0 : eval(f.ex_p_data[0 + type][param_id])",
+            "remove": 48,
+            "offset": 13049
+          },
+          {
+            "insert": "sub_data = text == \"0\" ? 0 : eval(text)",
+            "remove": 21,
+            "offset": 13523
+          },
+          {
+            "insert": "sub_data = text == \"0\" ? 0 : eval(f.ex_r_data[type - 4][param_id])",
+            "remove": 48,
+            "offset": 13881
+          },
+          {
+            "insert": "sub_data = text == \"0\" ? 0 : eval(text)",
+            "remove": 21,
+            "offset": 14355
+          }
+        ],
+        "index": 330,
+        "originalSha256": "3E45D42A44422B5FA0C7FC032302F8E87345B3743AFCE6AC0AC3F097968C398E",
+        "patchedSha256": "7ED9DB77CD922F44B8FA6E573A1B0B48F8CAA778395EBD180A77795985014370"
       },
       {
         "index": 360,
@@ -105,6 +156,30 @@
   "zh_cn": {
     "changes": [
       {
+        "edits": [
+          {
+            "insert": "result = (defined?(CradleEventFastpath) && CradleEventFastpath.cached?(:condition, @params[1])) ? CradleEventFastpath.run(self, :condition, @params[1]) : eval(@params[1])",
+            "remove": 25,
+            "offset": 17553
+          }
+        ],
+        "index": 41,
+        "originalSha256": "ABB75754DCE900E7EEC96169AFE836B828898749007CEDC081A2D02C7CA7AC2C",
+        "patchedSha256": "BC53C250B883F3D28169EA2022630D3676EF1506185A7C037406A21D0458D047"
+      },
+      {
+        "edits": [
+          {
+            "insert": "(defined?(CradleEventFastpath) && CradleEventFastpath.cached?(:command, script)) ? CradleEventFastpath.run(self, :command, script) : eval(script)",
+            "remove": 12,
+            "offset": 1150
+          }
+        ],
+        "index": 127,
+        "originalSha256": "1B3848CD3D2886ED1EA876F4F2ED10E26BFF17863D01A4F8F8E7BBFD0925AE0D",
+        "patchedSha256": "E48524BDF1906AA52CD267772A80223F94719EEF4F11C2ABB9A1694A943E4F50"
+      },
+      {
         "index": 140,
         "originalSha256": "AD85CE13A30D96A1BB472660B465E0D45BB96BFE5B2C1F00FCAD78E7EEC6BDF9",
         "patchedSha256": "1D32C8219AD266DB70F9FB3A4E57C8DC4A035D74564CA2CD4072516EC45E9E72",
@@ -164,6 +239,33 @@
             "insert": "    unless visible\r\n      @cradle_hud_key = nil\r\n      return\r\n    end\r\n    key = [contents.object_id, $game_variables[23], $game_variables[293]]\r\n    return if @cradle_hud_key == key\r\n    @cradle_hud_key = key\r\n"
           }
         ]
+      },
+      {
+        "edits": [
+          {
+            "insert": "sub_data = text == \"0\" ? 0 : eval(f.ex_p_data[0 + type][param_id])",
+            "remove": 48,
+            "offset": 13049
+          },
+          {
+            "insert": "sub_data = text == \"0\" ? 0 : eval(text)",
+            "remove": 21,
+            "offset": 13523
+          },
+          {
+            "insert": "sub_data = text == \"0\" ? 0 : eval(f.ex_r_data[type - 4][param_id])",
+            "remove": 48,
+            "offset": 13881
+          },
+          {
+            "insert": "sub_data = text == \"0\" ? 0 : eval(text)",
+            "remove": 21,
+            "offset": 14355
+          }
+        ],
+        "index": 330,
+        "originalSha256": "3E45D42A44422B5FA0C7FC032302F8E87345B3743AFCE6AC0AC3F097968C398E",
+        "patchedSha256": "7ED9DB77CD922F44B8FA6E573A1B0B48F8CAA778395EBD180A77795985014370"
       },
       {
         "index": 360,

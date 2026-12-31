@@ -12,6 +12,7 @@ param(
  [switch]$SkipLatencyFix,
  [switch]$FreshSaves,
  [switch]$DisableExperimentalFixes,
+ [switch]$EnableLightDiagnostics,
  [switch]$EnableDiagnostics,
  [switch]$Interactive,
  [switch]$NoShortcut
@@ -90,6 +91,77 @@ function Patch-Archive([byte[]]$original,$spec){
 }
 function Resolve-Dir([string]$p){$item=Get-Item -LiteralPath $p;if(!$item.PSIsContainer){throw "Not a directory: $p"};$item.FullName}
 function Is-Within([string]$child,[string]$parent){$c=[IO.Path]::GetFullPath($child).TrimEnd('\','/');$p=[IO.Path]::GetFullPath($parent).TrimEnd('\','/');$c.Equals($p,[StringComparison]::OrdinalIgnoreCase) -or $c.StartsWith($p+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)}
+# Only one kind of nested destination is permitted: a separate, direct SmoothPatch child.
+function Is-SteamPatchDestination([string]$destination,[string]$gameRoot){
+ $full=[IO.Path]::GetFullPath($destination).TrimEnd('\','/')
+ $parent=Split-Path -Parent $full
+ return $parent.Equals($gameRoot.TrimEnd('\','/'),[StringComparison]::OrdinalIgnoreCase) -and (Split-Path -Leaf $full) -match '^SmoothPatch(?:-\d{8}-\d{6})?$'
+}
+function Test-AccessDenied($failure){
+ $exception=$failure.Exception
+ while($exception){
+  if($exception -is [UnauthorizedAccessException] -or $exception -is [Security.SecurityException]){return $true}
+  $exception=$exception.InnerException
+ }
+ return $failure.CategoryInfo.Category -eq [System.Management.Automation.ErrorCategory]::PermissionDenied
+}
+function Assert-NoReparseAncestors([string]$path){
+ $item=Get-Item -LiteralPath $path -Force
+ while($item){
+  if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Refusing elevated folder creation through a reparse point: $($item.FullName)"}
+  $item=$item.Parent
+ }
+}
+function New-ElevatedPatchFolder([string]$destination,[string]$gameRoot){
+ # The elevated process only reserves one NEW folder and grants the original user Modify there.
+ # The installer, FFmpeg, launcher, shortcut and game all continue as the original non-elevated user.
+ if(!(Is-SteamPatchDestination $destination $gameRoot) -or (Test-Path -LiteralPath $destination)){throw 'Administrator helper requires a new direct SmoothPatch child.'}
+ Assert-NoReparseAncestors $gameRoot
+ $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+ $payload=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((@{destination=$destination;parent=$gameRoot;sid=$sid}|ConvertTo-Json -Compress)))
+ $body=@"
+`$ErrorActionPreference='Stop'
+`$data=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$payload'))|ConvertFrom-Json
+`$dest=[IO.Path]::GetFullPath([string]`$data.destination).TrimEnd('\','/')
+`$parent=[IO.Path]::GetFullPath([string]`$data.parent).TrimEnd('\','/')
+if((Split-Path -Parent `$dest) -ne `$parent -or (Split-Path -Leaf `$dest) -notmatch '^SmoothPatch(?:-\d{8}-\d{6})?$' -or (Test-Path -LiteralPath `$dest)){throw 'Invalid or existing patch destination.'}
+`$item=Get-Item -LiteralPath `$parent -Force
+while(`$item){if(`$item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Reparse points are not supported for elevated folder creation.'};`$item=`$item.Parent}
+`$sid=[Security.Principal.SecurityIdentifier]::new([string]`$data.sid)
+`$created=New-Item -ItemType Directory -Path `$dest -ErrorAction Stop
+if(!`$created.PSIsContainer -or (`$created.Attributes -band [IO.FileAttributes]::ReparsePoint) -or `$created.FullName -ne `$dest -or @(Get-ChildItem -LiteralPath `$dest -Force).Count){throw 'The new patch directory was not empty and safe.'}
+`$acl=Get-Acl -LiteralPath `$dest
+`$rule=[Security.AccessControl.FileSystemAccessRule]::new(`$sid,[Security.AccessControl.FileSystemRights]::Modify,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+`$acl.AddAccessRule(`$rule)
+Set-Acl -LiteralPath `$dest -AclObject `$acl
+"@
+ $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($body))
+ $powershell=Join-Path $PSHOME 'pwsh.exe'
+ try{$process=Start-Process -FilePath $powershell -ArgumentList @('-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',$encoded) -Verb RunAs -Wait -PassThru -WindowStyle Hidden}
+ catch{throw 'Administrator permission was declined or unavailable. Rerun Setup as a normal user and choose a writable custom destination.'}
+ if($process.ExitCode -ne 0 -or !(Test-Path -LiteralPath $destination -PathType Container)){throw 'Administrator folder creation failed. Any reserved folder is not a completed installation. Choose a writable destination and rerun Setup.'}
+}
+function New-InstallDirectory([string]$destination,[string]$gameRoot){
+ if(Test-Path -LiteralPath $destination){throw 'Destination already exists. No existing installation will be overwritten.'}
+ try{New-Item -ItemType Directory -Path $destination -ErrorAction Stop|Out-Null}
+ catch{
+  if(!(Test-AccessDenied $_)){throw}
+  if(!$Interactive -or !(Is-SteamPatchDestination $destination $gameRoot) -or (Test-Path -LiteralPath $destination)){throw 'Cannot write to the destination. Use a writable -Destination folder or launch the interactive installer.'}
+  Write-Host 'Windows requires permission to create the new SmoothPatch folder. Setup will request administrator permission for folder creation only.' -ForegroundColor Yellow
+  $permission=Read-Host 'Allow the administrator folder-creation prompt? [Y/n]'
+  if($permission -notin '','y','Y'){throw 'Setup cancelled. No game files modified. Use a writable custom destination if preferred.'}
+  New-ElevatedPatchFolder $destination $gameRoot
+ }
+ $item=Get-Item -LiteralPath $destination -Force
+ if(!$item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.FullName -ne $destination -or @(Get-ChildItem -LiteralPath $destination -Force).Count){throw 'The new patch destination is not an empty ordinary folder.'}
+ # Confirm the ORIGINAL user can write inside it before the full copy begins.
+ $probe=Join-Path $destination ('.write-test-'+[Guid]::NewGuid().ToString('N'))
+ try{
+  $stream=[IO.File]::Open($probe,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+  try{$stream.WriteByte(0)}finally{$stream.Dispose()}
+  Remove-Item -LiteralPath $probe -ErrorAction Stop
+ }catch{throw 'The game would not have write access to the new folder. Use a writable custom destination. The original game has not been changed.'}
+}
 function Read-WaveFormat([string]$Path){
  $s=[IO.File]::OpenRead($Path);$r=[IO.BinaryReader]::new($s)
  try {
@@ -276,7 +348,7 @@ $usingBundledRuntime=$false
 try {
 Write-Host ''
 Write-Host '  CRADLE OF NIGHTMARE - SMOOTH PATCH SETUP' -ForegroundColor Cyan
-Write-Host '  Your original Steam installation will not be modified.'
+Write-Host '  Original game files will not be modified.'
 if(!$GameRoot){
  $GameRoot=Find-Game
  if(!$GameRoot){if(!$Interactive){throw 'Game not automatically found. Specify -GameRoot.'};Write-Host 'Steam installation not found. Choose the original CRADLE OF NIGHTMARE folder.';$GameRoot=Select-Folder 'Select your original CRADLE OF NIGHTMARE folder'}
@@ -324,13 +396,21 @@ foreach($lang in $editions){
  if(!$SkipAudioFix -and !$SkipLatencyFix){Write-Host "Verified $lang ($($spec.count) scripts, $($audio.Count) high-bit WAVs, $($latency.Count) latency targets)."}else{Write-Host "Verified $lang ($($spec.count) scripts, $($audio.Count) high-bit WAVs; latency targets skipped)."}
 }
 if($VerifyOnly){Write-Host 'Verification passed. No game files written.';return}
-if(!$Destination){$Destination=Join-Path $env:LOCALAPPDATA 'CradleSmooth'}
-$dest=[IO.Path]::GetFullPath($Destination)
+if(!$Destination){
+ $Destination=Join-Path $game 'SmoothPatch'
+ if($Interactive){
+  Write-Host "Default patch folder: $Destination"
+  $where=Read-Host 'Press Enter to use this location, or C to choose another parent folder'
+  if($where -eq 'c'){$Destination=Join-Path (Select-Folder 'Choose a parent folder for SmoothPatch') 'SmoothPatch'}
+  elseif($where -ne ''){throw 'Setup cancelled. No game files modified.'}
+ }
+}
+$dest=[IO.Path]::GetFullPath($Destination).TrimEnd('\','/')
 if($Interactive -and (Test-Path -LiteralPath $dest)){
  $dest=$dest+'-'+(Get-Date -Format 'yyyyMMdd-HHmmss')
  Write-Host 'An older install exists. Setup will use a new folder and preserve it.'
 }
-if((Is-Within $dest $game) -or (Is-Within $game $dest) -or (Is-Within $dest $runtime) -or (Is-Within $runtime $dest) -or (Is-Within $dest $PSScriptRoot) -or (Is-Within $PSScriptRoot $dest)){throw 'Choose an installation folder separate from the original game, mkxp-z and the patch download.'}
+if(((Is-Within $dest $game) -and !(Is-SteamPatchDestination $dest $game)) -or (Is-Within $game $dest) -or (Is-Within $dest $runtime) -or (Is-Within $runtime $dest) -or (Is-Within $dest $PSScriptRoot) -or (Is-Within $PSScriptRoot $dest)){throw 'Choose the direct SmoothPatch child of the original game, or a separate folder that does not overlap the game, runtime or patch download.'}
 if(Test-Path -LiteralPath $dest){throw 'Destination already exists. Choose a new folder to protect the previous patch and saves.'}
 # Include both language copies, runtime and audio conversion overhead.
 $driveRoot=[IO.Path]::GetPathRoot($dest)
@@ -345,6 +425,7 @@ if(!$SkipAudioFix -and !$SkipLatencyFix){$ffmpeg=Get-Ffmpeg;if(!$ffmpeg){$SkipLa
 Write-Host ''
 Write-Host "Install to: $dest"
 Write-Host 'Both English and Simplified Chinese will share the copied Save folder.'
+Write-Host 'IMPORTANT: Patched saves are separate. Use F7 Export for vanilla-compatible copies in the original Steam Cloud folder; back up the patch Save and Mods folders before uninstalling.' -ForegroundColor Yellow
 if($SkipAudioFix){Write-Host 'WARNING: All audio fixes disabled.'}elseif($SkipLatencyFix){Write-Host 'High-bit WAV compatibility fix enabled; compressed-audio latency fix skipped.'}else{Write-Host 'All audio fixes enabled (including 48 slow-loading sound effects per language).'}
 if($Interactive){
  $answer=Read-Host 'Press Enter to install, or type N to cancel'
@@ -353,8 +434,9 @@ if($Interactive){
 $parent=Split-Path -Parent $dest
 if(!(Test-Path -LiteralPath $parent)){New-Item -ItemType Directory -Path $parent -Force|Out-Null}
 $parent=Resolve-Dir $parent
-$stage=Join-Path $parent ('.CradleSmooth-installing-'+[Guid]::NewGuid().ToString('N'))
-if(!(Is-Within $stage $parent) -or (Test-Path -LiteralPath $stage)){throw 'Invalid staging path.'}
+New-InstallDirectory $dest $game
+$stage=Join-Path $dest ('.CradleSmooth-installing-'+[Guid]::NewGuid().ToString('N'))
+if(!(Is-Within $stage $dest) -or (Test-Path -LiteralPath $stage)){throw 'Invalid staging path.'}
 New-Item -ItemType Directory -Path $stage|Out-Null
 try{
  foreach($lang in $editions){
@@ -376,11 +458,12 @@ try{
   $post=@('scripts/preload/cradle_steam_probe.rb','scripts/preload/cradle_performance.rb')
   $mode='both'
   if($DisableExperimentalFixes){$mode='steps'}else{$post+=@('scripts/preload/cradle_animation_cleanup.rb')}
-  $post+=@('scripts/preload/cradle_runtime_diagnostics.rb','scripts/preload/cradle_language_picker.rb','scripts/preload/cradle_mod_loader.rb','scripts/preload/cradle_mute.rb')
+  $post+=@('scripts/preload/cradle_runtime_diagnostics.rb','scripts/preload/cradle_language_picker.rb','scripts/preload/cradle_mod_loader.rb','scripts/preload/cradle_mute.rb','scripts/preload/cradle_save_transfer.rb','scripts/preload/cradle_skill_favorites.rb','scripts/preload/cradle_item_sort.rb','scripts/preload/cradle_title_controls.rb')
   $config=@{syncToRefreshrate=$false;preloadScript=@('scripts/preload/cradle_diagnostic.rb','scripts/preload/ruby_classic_wrap.rb','scripts/preload/mkxp_wrap.rb','scripts/preload/win32_wrap.rb');anyAltToggleFS=$true;enableReset=$false;displayFPS=$true;rgssVersion=3;useScriptNames=$true;fixedFramerate=0;dataPathApp='mkxp-steam';dataPathOrg='CradleSmoothPatch';execName='Game';vsync=$true;gameFolder='.';postloadScript=$post;renderer=4;windowTitle='Cradle of Nightmare - Smooth Patch';frameSkip=$false;smoothScaling=2;smoothScalingDown=1;bitmapSmoothScaling=1;bitmapSmoothScalingDown=1}
   Set-Content -LiteralPath (Join-Path $target 'cradle-performance-mode.txt') -Value $mode -Encoding ascii
   $config|ConvertTo-Json -Depth 10|Set-Content -LiteralPath (Join-Path $target 'mkxp.json') -Encoding utf8NoBOM
-  if(!$DisableExperimentalFixes){Set-Content -LiteralPath (Join-Path $target 'cradle-resource-cleanup.txt') -Value @('event_registry','map_banner','disposed_cache','enemy_gauge') -Encoding ascii; Set-Content -LiteralPath (Join-Path $target 'cradle-allocation-fix.txt') -Value 'enabled' -Encoding ascii}
+  if(!$DisableExperimentalFixes){Set-Content -LiteralPath (Join-Path $target 'cradle-resource-cleanup.txt') -Value @('event_registry','map_banner','disposed_cache','enemy_gauge') -Encoding ascii; Set-Content -LiteralPath (Join-Path $target 'cradle-allocation-fix.txt') -Value 'enabled' -Encoding ascii; Set-Content -LiteralPath (Join-Path $target 'cradle-event-fastpath.txt') -Value 'enabled' -Encoding ascii}
+  if($EnableLightDiagnostics -and !$EnableDiagnostics){New-Item -ItemType Directory -Path (Join-Path $target 'diagnostics') -Force | Out-Null;foreach($flag in 'cradle-profile-lite.txt','cradle-profile-native-memory.txt'){Set-Content -LiteralPath (Join-Path $target $flag) -Value 'enabled' -Encoding ascii}}
   if($EnableDiagnostics){foreach($flag in 'cradle-profile-enabled.txt','cradle-audio-profile-enabled.txt','cradle-heap-study.txt'){Set-Content -LiteralPath (Join-Path $target $flag) -Value 'enabled' -Encoding ascii}}
   if(!$SkipAudioFix){
    Write-Host "Normalizing $($record.audio.Count) high-bit WAVs..."
@@ -410,11 +493,15 @@ try{
  Compile-Launcher $stage
  $launch='"'+(Join-Path $dest 'CradleLanguageLauncher.exe')+'" %command%'
  Set-Content -LiteralPath (Join-Path $stage 'Steam Launch Option.txt') -Value $launch -Encoding utf8NoBOM
- Set-Content -LiteralPath (Join-Path $stage 'INSTALLATION.txt') -Value @('Smooth Patch is installed.','Steam > game Properties > General > Launch Options: paste the contents of Steam Launch Option.txt.','Enable the Steam Overlay and press Play. Select English or Chinese.','Alt+Enter toggles fullscreen; F8 toggles game audio mute.','Original Steam game and saves were not modified. This copy has its own shared Save folder.','To undo, clear Steam Launch Options and return to Steam Play. Back up this Save folder before deleting the patch.') -Encoding utf8NoBOM
- $record=[ordered]@{version='2.2-mod-preview';modLoaderSchema=1;bundledRuntime=$usingBundledRuntime;source=$game;runtimeSha256=(Get-FileHash -LiteralPath $exe).Hash;editions=$editions;highBitWavFix=(!$SkipAudioFix);compressedAudioFix=(!$SkipAudioFix -and !$SkipLatencyFix);diagnostics=[bool]$EnableDiagnostics;experimental=(!$DisableExperimentalFixes)}
+ Set-Content -LiteralPath (Join-Path $stage 'INSTALLATION.txt') -Value @('Smooth Patch is installed.','Steam > game Properties > General > Launch Options: paste the contents of Steam Launch Option.txt.','Enable the Steam Overlay and press Play. Select English or Chinese.','Alt+Enter toggles fullscreen; F8 toggles game audio mute; F7 opens Save Transfer; F6 toggles skill favourites; Tab switches item sorting in Items and Equip.','Original Steam game and saves were not modified. This copy has its own shared Save folder.','To undo, clear Steam Launch Options and return to Steam Play. Back up this Save folder and Mods before deleting the patch or uninstalling the Steam game. Use F7 Export for vanilla-compatible copies in the original Steam Cloud folder.') -Encoding utf8NoBOM
+ $record=[ordered]@{version='2.3-preview';modLoaderSchema=1;saveTransferVersion=1;skillFavoritesVersion=1;itemSortVersion=1;bundledRuntime=$usingBundledRuntime;source=$game;runtimeSha256=(Get-FileHash -LiteralPath $exe).Hash;editions=$editions;highBitWavFix=(!$SkipAudioFix);compressedAudioFix=(!$SkipAudioFix -and !$SkipLatencyFix);diagnostics=[bool]$EnableDiagnostics;lightDiagnostics=([bool]$EnableLightDiagnostics -and !$EnableDiagnostics);eventFastpath=(!$DisableExperimentalFixes);experimental=(!$DisableExperimentalFixes)}
  $record|ConvertTo-Json -Depth 4|Set-Content (Join-Path $stage 'install-manifest.json') -Encoding utf8NoBOM
- if((Test-Path -LiteralPath $dest) -or !(Is-Within $stage $parent) -or !(Is-Within $dest $parent)){throw 'Install destination changed unexpectedly.'}
- Move-Item -LiteralPath $stage -Destination $dest
+ if(!(Is-Within $stage $dest) -or !(Is-Within $dest $parent) -or (Resolve-Dir $stage) -ne $stage -or (Resolve-Dir $dest) -ne $dest -or ((Get-Item -LiteralPath $dest).Attributes -band [IO.FileAttributes]::ReparsePoint) -or ((Get-Item -LiteralPath $stage).Attributes -band [IO.FileAttributes]::ReparsePoint) -or @(Get-ChildItem -LiteralPath $dest -Force|Where-Object FullName -ne $stage).Count){throw 'Install destination changed unexpectedly.'}
+ # The reserved destination may be under a protected Steam library. Promote only
+ # the new staged files as the original user; never replace an existing install.
+ $children=@(Get-ChildItem -LiteralPath $stage -Force|Sort-Object @{Expression={if($_.Name -eq 'install-manifest.json'){2}elseif($_.Name -eq 'CradleLanguageLauncher.exe'){1}else{0}}})
+ foreach($child in $children){$target=Join-Path $dest $child.Name;if(Test-Path -LiteralPath $target){throw 'Unexpected file in reserved destination.'};Move-Item -LiteralPath $child.FullName -Destination $target -ErrorAction Stop}
+ Remove-Item -LiteralPath $stage -ErrorAction Stop
 }catch{
  Write-Host "Setup failed. Your original Steam game is untouched. The incomplete staging folder is: $stage" -ForegroundColor Yellow
  throw
@@ -434,7 +521,7 @@ Write-Host 'INSTALLED SUCCESSFULLY' -ForegroundColor Green
 Write-Host "Installed at: $dest"
 Write-Host 'Steam > game Properties > General > Launch Options. Paste this line, then press Play:'
 Write-Host $launch -ForegroundColor Cyan
-Write-Host 'Select English or Chinese. Alt+Enter toggles fullscreen; F8 toggles game audio mute.'
+Write-Host 'Select English or Chinese. Alt+Enter toggles fullscreen; F8 toggles game audio mute; F7 opens Save Transfer; F6 toggles skill favourites; Tab switches item sorting in Items and Equip.'
 if($Interactive){try{Set-Clipboard -Value $launch;Write-Host 'The launch option has been copied to your clipboard.'}catch{Write-Host "The launch option is also saved in Steam Launch Option.txt."}}
 
 

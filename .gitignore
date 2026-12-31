@@ -1,0 +1,21 @@
+# Local game data, private saves and user-created mods
+*.rvdata2
+*.rgss3a
+*.rgssad
+*.rgss2a
+*.log
+/Save/
+/Mods/
+/SaveTransferBackups/
+/SmoothPatch*/
+/diagnostics/
+/SkillFavorites.txt
+/install-manifest.json
+# Packaged installers and local test output
+/outputs/
+/work/
+/release/
+*.exe
+*.dll
+# Runtime ZIP is distributed through the release package, not main.
+vendor/mkxp-z/mkxp-z.windows.*.zip

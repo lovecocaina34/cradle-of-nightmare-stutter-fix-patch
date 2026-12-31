@@ -2,7 +2,7 @@
 
 This loader is data-only: it never executes Ruby supplied by a mod. Mods are
 optional, local, and separate from the original game. Both language editions
-use the same `Mods` folder, beside `CradleLanguageLauncher.exe`.
+use the same `Mods` folder, beside `CradleLanguageLauncher.exe`. On a default new install, use Steam > Manage > Browse local files, then open `SmoothPatch/Mods`. Back up both the patch's `Mods` and `Save` folders before uninstalling the original Steam game.
 
 ## Installing and removing an outfit
 
@@ -13,7 +13,7 @@ use the same `Mods` folder, beside `CradleLanguageLauncher.exe`.
 3. To remove it, close the game and move its folder outside `Mods`. The loader
    removes unavailable outfit IDs from inventories and equipment when loading
    the save. Keep the loader installed when loading modded saves.
-   Back up your saves before testing experimental mods.
+   Back up your saves before testing experimental mods. F7 Save Transfer exports cleaned copies to the original game, removing the supported loader's custom IDs/graphics/metadata and modded previews. Original-compatible export is for this data-only mod format, not arbitrary external Ruby mods.
 
 ## Format v1
 
