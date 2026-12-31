@@ -6,7 +6,7 @@
 
 **Installation:**
 
-I recommend that you run this repo through an AI coding agent like codex or claude code for easy install.
+Simplified instructions should be enough to get you by,
 
 **Simplified:**
 
@@ -37,7 +37,7 @@ If you find any bugs then feedback is always welcome,
 
 Though what I'd highly recommend you do if you have a coding agent: Use this patch as a base then tell the agent the specific problem and he will fix it on the spot (probably:P) 
 
-In the case the game gets a steam update, I have no idea if this patch will still work, again just tell claude to update the patch and he will do magic.
+In the case the game gets a steam update, I have no idea if this patch will still work, refer back to the ai agent
 
 ## Credits
 
