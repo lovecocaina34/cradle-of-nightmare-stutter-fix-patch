@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.4-preview — 2026-12-31
+
+- F1 control and settings hub; original mkxp-z settings retained. Title footer simplified to F1, F8 and Alt+Enter.
+- Authorized, scoped Red Trial quest/outfit and removed secret rooms bundled by default; no historic Steam depot download needed. Permanent activation is optional, explicitly confirmed on the title screen and shared between languages.
+- Installer validates the eight restoration files (about 127 KiB); no unrelated game data or audio assets are bundled.
+- F7 refuses exports from restored rooms and their affected entrance maps; restored outfit and item references are sanitized for vanilla exports.
+
 ## v2.3-preview — 2026-12-31
 
 ### Added

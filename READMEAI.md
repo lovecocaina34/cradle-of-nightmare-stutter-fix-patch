@@ -1,12 +1,13 @@
 # Technical documentation - Cradle of Nightmare Smooth Patch
 
-Unofficial Windows compatibility/performance patch for *Cradle of Nightmare: Flowers to you*, Steam App ID 3469850 (original English and Simplified Chinese Steam v3.0.0). The patch reconstructs changes from your own installed files. It distributes no original game files, archives, artwork, audio, saves or Steam DLLs. It does include the unmodified, separately licensed mkxp-z runtime.
+Unofficial Windows compatibility/performance patch for *Cradle of Nightmare: Flowers to you*, Steam App ID 3469850 (original English and Simplified Chinese Steam v3.0.0). The patch reconstructs changes from your own installed files. It includes the unmodified, separately licensed mkxp-z runtime and a small, authorized restoration bundle containing only the removed content. No full game database, audio assets, saves, or Steam DLLs are distributed.
 
 ## Contents
 
 - [Setup and runtime](#quick-setup)
 - [Features and fixes](#what-it-fixes)
 - [Advanced installation](#advanced-installation)
+- [Optional restored content](#optional-restored-content)
 - [Outfit mods](#experimental-outfit-mods-development-preview)
 - [Save transfer](#save-transfer-f7)
 - [Steam and troubleshooting](#steam-integration-and-troubleshooting)
@@ -17,7 +18,7 @@ See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ## Quick setup
 
-See [README.md](README.md). The installer validates both original script archives and the tested 32-bit engine. It installs a separate copy in `<Steam game folder>\SmoothPatch` by default; a timestamped subfolder protects any previous installation. Interactive Setup can choose a different parent folder. It reserves a new directory and verifies normal-user write access before copying. If Windows denies creation under Steam, an optional UAC helper creates only the new SmoothPatch child and grants the requesting user Modify access on that child only (not the Steam game directory). The rest of Setup and the game run as the original user. Existing original Steam saves are copied once. Both localized editions in the patch share the same separate `Save` directory; back up important saves before switching languages or moving them between installations. Steam Cloud tracks the original `Save` path; the separate patched save directory is not verified to synchronize. Use the F7 Save Transfer menu to explicitly export cleaned copies to the original folder for Steam Auto-Cloud; keep local backups of the modded originals. Do not rely on cloud restore for a modded save. Copy `Save` and `Mods` somewhere outside the game folder before uninstalling or deleting the patched game.
+See [README.md](README.md). The installer validates both original script archives and the tested 32-bit engine. It installs a separate copy in `<Steam game folder>\SmoothPatch` by default; a timestamped subfolder protects any previous installation. Interactive Setup can choose a different parent folder. It reserves a new directory and verifies normal-user write access before copying. If Windows denies creation under Steam, an optional UAC helper creates only the new SmoothPatch child and grants the requesting user Modify access on that child only (not the Steam game directory). The rest of Setup and the game run as the original user. Existing original Steam saves are copied once. Both localized editions in the patch share the same separate `Save` directory; back up important saves before switching languages or moving them between installations. Steam Cloud tracks the original `Save` path; the separate patched save directory is not verified to synchronize. Use the F7 Save Transfer menu to explicitly export cleaned copies to the original folder for Steam Auto-Cloud; keep local backups of the modded originals. Do not rely on cloud restore for a modded save. Copy `Save`, `Mods`, and `RestoredContent` somewhere outside the game folder before uninstalling or deleting the patched game.
 
 PowerShell 7 is required internally. Setup requires at least 4 GiB of free disk space (5 GB recommended). The launcher runs the reviewed local installer using a process-only execution-policy override; it does not change Windows policy. Install.cmd offers to install it with Windows Package Manager if needed. FFmpeg is needed only for the 48 compressed sound-effect optimizations; the installer offers to install it or allows those optimizations to be skipped. The ten incompatible high-bit-depth WAV files are normalized to 16-bit PCM with built-in code and do not require FFmpeg. No audio is downloaded.
 
@@ -31,7 +32,7 @@ PowerShell 7 is required internally. Setup requires at least 4 GiB of free disk 
 ## What it fixes
 
 - Tile-traversal stutter and conservative lighting/HUD optimizations.
-- Native window and fullscreen resizing with smooth scaling; Alt+Enter toggles fullscreen. The localized title footer lists the current controls: F1 runtime settings, F2 FPS display, F6 skill favourites, F7 Save Transfer (title only), F8 mute, and F9 return to title. The old graphic is covered only in its shortcut-text region by a disposable overlay.
+- Native window and fullscreen resizing with smooth scaling; Alt+Enter toggles fullscreen. The localized title footer lists F1 Controls & Settings, F8 mute, and Alt+Enter fullscreen. F1 lists the remaining shortcuts and includes the original mkxp-z settings as an option. The old graphic is covered only in its shortcut-text region by a disposable overlay.
 - F8 toggles only the patched game's Windows audio sessions, preserving playback position and the original volume settings. The hook ignores shared/non-game sessions and displays a mute status indicator. Development tests verified the input and state logic with simulated audio sessions; real output-device verification is still pending.
 - Compatibility fixes for zero-sized bitmaps, legacy fullscreen/key hooks, and language selection.
 - F6 toggles the highlighted skill/spell as a local, per-character favourite in skill lists (including combat and attunement). Gold star badges mark favourites. Native skill filtering and cooldown processing still run first; a stable partition moves existing favourites ahead of other abilities without changing costs, eligibility, or equipment. Preferences are stored separately from game saves in `SkillFavorites.txt`, shared by both languages. Back up this file when reinstalling if desired.
@@ -41,6 +42,12 @@ PowerShell 7 is required internally. Setup requires at least 4 GiB of free disk 
 - Local 16-bit PCM conversion of incompatible WAV effects without external tools.
 - Optional local decode of 48 problematic OGG/MP3 effects per language into 16-bit PCM WAV. In a test on the development PC, median first-load time dropped from 51.47 ms to 0.44 ms; all 48 fit the 16.67 ms frame budget. Benchmarks measure engine call time, not audible latency. Sample rate and channels are preserved; files grow by roughly 6.6 MiB per edition.
 - Opt-in diagnostics for frame timing, heap/resources and audio calls. These are disabled by default so the production patch does not collect routine logs. Enable with `-EnableDiagnostics`; optional offline audio metadata uses ffprobe if available.
+
+## Optional restored content
+
+The historical Red Trial quest, Fairy Scale Powder, and two removed rooms are included in the patch as a small, authorized restoration bundle (about 127 KiB). There is no historical-depot download requirement. From the title screen, press F1 and select **Enable restored content** to make a permanent opt-in for both languages. Until confirmed, the original game behavior is unchanged.
+
+The installer checks every bundled resource against its SHA-256 checksum. Activation validates the existing game's database IDs, old map IDs, quest switches, event slots and changed tiles. See [RESTORED-CONTENT.md](RESTORED-CONTENT.md) for details and [the asset notice](restored-content/ASSET-NOTICE.md) for credits and scope.
 
 ## Advanced installation
 

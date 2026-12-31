@@ -6,6 +6,7 @@ param(
  [string]$MkxpRoot,
  [string]$Destination,
  [string]$FfmpegPath,
+ [string]$RestoredDepotRoot,
  [switch]$VerifyOnly,
  [switch]$AllowUntestedRuntime,
  [switch]$SkipAudioFix,
@@ -395,6 +396,7 @@ foreach($lang in $editions){
  $verified[$lang]=@{archive=$patched;audio=$audio;source=$folder}
  if(!$SkipAudioFix -and !$SkipLatencyFix){Write-Host "Verified $lang ($($spec.count) scripts, $($audio.Count) high-bit WAVs, $($latency.Count) latency targets)."}else{Write-Host "Verified $lang ($($spec.count) scripts, $($audio.Count) high-bit WAVs; latency targets skipped)."}
 }
+& (Join-Path $PSScriptRoot 'Provision-RestoredContent.ps1') -DepotRoot $RestoredDepotRoot -VerifyOnly
 if($VerifyOnly){Write-Host 'Verification passed. No game files written.';return}
 if(!$Destination){
  $Destination=Join-Path $game 'SmoothPatch'
@@ -458,8 +460,8 @@ try{
   $post=@('scripts/preload/cradle_steam_probe.rb','scripts/preload/cradle_performance.rb')
   $mode='both'
   if($DisableExperimentalFixes){$mode='steps'}else{$post+=@('scripts/preload/cradle_animation_cleanup.rb')}
-  $post+=@('scripts/preload/cradle_runtime_diagnostics.rb','scripts/preload/cradle_language_picker.rb','scripts/preload/cradle_mod_loader.rb','scripts/preload/cradle_mute.rb','scripts/preload/cradle_save_transfer.rb','scripts/preload/cradle_skill_favorites.rb','scripts/preload/cradle_item_sort.rb','scripts/preload/cradle_title_controls.rb')
-  $config=@{syncToRefreshrate=$false;preloadScript=@('scripts/preload/cradle_diagnostic.rb','scripts/preload/ruby_classic_wrap.rb','scripts/preload/mkxp_wrap.rb','scripts/preload/win32_wrap.rb');anyAltToggleFS=$true;enableReset=$false;displayFPS=$true;rgssVersion=3;useScriptNames=$true;fixedFramerate=0;dataPathApp='mkxp-steam';dataPathOrg='CradleSmoothPatch';execName='Game';vsync=$true;gameFolder='.';postloadScript=$post;renderer=4;windowTitle='Cradle of Nightmare - Smooth Patch';frameSkip=$false;smoothScaling=2;smoothScalingDown=1;bitmapSmoothScaling=1;bitmapSmoothScalingDown=1}
+  $post+=@('scripts/preload/cradle_runtime_diagnostics.rb','scripts/preload/cradle_language_picker.rb','scripts/preload/cradle_mod_loader.rb','scripts/preload/cradle_mute.rb','scripts/preload/cradle_save_transfer.rb','scripts/preload/cradle_skill_favorites.rb','scripts/preload/cradle_item_sort.rb','scripts/preload/cradle_restored_content.rb','scripts/preload/cradle_title_controls.rb','scripts/preload/cradle_settings_hub.rb')
+  $config=@{syncToRefreshrate=$false;preloadScript=@('scripts/preload/cradle_diagnostic.rb','scripts/preload/ruby_classic_wrap.rb','scripts/preload/mkxp_wrap.rb','scripts/preload/win32_wrap.rb');anyAltToggleFS=$true;enableReset=$false;enableSettings=$false;displayFPS=$true;rgssVersion=3;useScriptNames=$true;fixedFramerate=0;dataPathApp='mkxp-steam';dataPathOrg='CradleSmoothPatch';execName='Game';vsync=$true;gameFolder='.';postloadScript=$post;renderer=4;windowTitle='Cradle of Nightmare - Smooth Patch';frameSkip=$false;smoothScaling=2;smoothScalingDown=1;bitmapSmoothScaling=1;bitmapSmoothScalingDown=1}
   Set-Content -LiteralPath (Join-Path $target 'cradle-performance-mode.txt') -Value $mode -Encoding ascii
   $config|ConvertTo-Json -Depth 10|Set-Content -LiteralPath (Join-Path $target 'mkxp.json') -Encoding utf8NoBOM
   if(!$DisableExperimentalFixes){Set-Content -LiteralPath (Join-Path $target 'cradle-resource-cleanup.txt') -Value @('event_registry','map_banner','disposed_cache','enemy_gauge') -Encoding ascii; Set-Content -LiteralPath (Join-Path $target 'cradle-allocation-fix.txt') -Value 'enabled' -Encoding ascii; Set-Content -LiteralPath (Join-Path $target 'cradle-event-fastpath.txt') -Value 'enabled' -Encoding ascii}
@@ -476,6 +478,8 @@ try{
   }
   if($EnableDiagnostics){Write-Host 'Building optional audio diagnostics inventory...';New-AudioInventory $target}
  }
+ # Always prepare the bundled restoration inputs, without enabling them.
+ & (Join-Path $PSScriptRoot 'Provision-RestoredContent.ps1') -PatchRoot $stage -DepotRoot $RestoredDepotRoot
  # Shared data-only mods, never copied from or applied to the original game.
  $mods=Join-Path $stage 'Mods'
  New-Item -ItemType Directory -Path $mods -Force | Out-Null
@@ -493,8 +497,8 @@ try{
  Compile-Launcher $stage
  $launch='"'+(Join-Path $dest 'CradleLanguageLauncher.exe')+'" %command%'
  Set-Content -LiteralPath (Join-Path $stage 'Steam Launch Option.txt') -Value $launch -Encoding utf8NoBOM
- Set-Content -LiteralPath (Join-Path $stage 'INSTALLATION.txt') -Value @('Smooth Patch is installed.','Steam > game Properties > General > Launch Options: paste the contents of Steam Launch Option.txt.','Enable the Steam Overlay and press Play. Select English or Chinese.','Alt+Enter toggles fullscreen; F8 toggles game audio mute; F7 opens Save Transfer; F6 toggles skill favourites; Tab switches item sorting in Items and Equip.','Original Steam game and saves were not modified. This copy has its own shared Save folder.','To undo, clear Steam Launch Options and return to Steam Play. Back up this Save folder and Mods before deleting the patch or uninstalling the Steam game. Use F7 Export for vanilla-compatible copies in the original Steam Cloud folder.') -Encoding utf8NoBOM
- $record=[ordered]@{version='2.3-preview';modLoaderSchema=1;saveTransferVersion=1;skillFavoritesVersion=1;itemSortVersion=1;bundledRuntime=$usingBundledRuntime;source=$game;runtimeSha256=(Get-FileHash -LiteralPath $exe).Hash;editions=$editions;highBitWavFix=(!$SkipAudioFix);compressedAudioFix=(!$SkipAudioFix -and !$SkipLatencyFix);diagnostics=[bool]$EnableDiagnostics;lightDiagnostics=([bool]$EnableLightDiagnostics -and !$EnableDiagnostics);eventFastpath=(!$DisableExperimentalFixes);experimental=(!$DisableExperimentalFixes)}
+ Set-Content -LiteralPath (Join-Path $stage 'INSTALLATION.txt') -Value @('Smooth Patch is installed.','Steam > game Properties > General > Launch Options: paste the contents of Steam Launch Option.txt.','Enable the Steam Overlay and press Play. Select English or Chinese.','F1 opens controls and settings; restoration is optional from the title screen; Alt+Enter toggles fullscreen; F8 toggles game audio mute; F7 opens Save Transfer; F6 toggles skill favourites; Tab switches item sorting in Items and Equip.','Original Steam game and saves were not modified. This copy has its own shared Save folder.','To undo, clear Steam Launch Options and return to Steam Play. Back up this Save folder, Mods, and RestoredContent before deleting the patch or uninstalling the Steam game. Use F7 Export for vanilla-compatible copies in the original Steam Cloud folder.') -Encoding utf8NoBOM
+ $record=[ordered]@{version='2.4-preview';restoredContentBundleVersion=1;modLoaderSchema=1;saveTransferVersion=1;skillFavoritesVersion=1;itemSortVersion=1;bundledRuntime=$usingBundledRuntime;source=$game;runtimeSha256=(Get-FileHash -LiteralPath $exe).Hash;editions=$editions;highBitWavFix=(!$SkipAudioFix);compressedAudioFix=(!$SkipAudioFix -and !$SkipLatencyFix);diagnostics=[bool]$EnableDiagnostics;lightDiagnostics=([bool]$EnableLightDiagnostics -and !$EnableDiagnostics);eventFastpath=(!$DisableExperimentalFixes);experimental=(!$DisableExperimentalFixes)}
  $record|ConvertTo-Json -Depth 4|Set-Content (Join-Path $stage 'install-manifest.json') -Encoding utf8NoBOM
  if(!(Is-Within $stage $dest) -or !(Is-Within $dest $parent) -or (Resolve-Dir $stage) -ne $stage -or (Resolve-Dir $dest) -ne $dest -or ((Get-Item -LiteralPath $dest).Attributes -band [IO.FileAttributes]::ReparsePoint) -or ((Get-Item -LiteralPath $stage).Attributes -band [IO.FileAttributes]::ReparsePoint) -or @(Get-ChildItem -LiteralPath $dest -Force|Where-Object FullName -ne $stage).Count){throw 'Install destination changed unexpectedly.'}
  # The reserved destination may be under a protected Steam library. Promote only
@@ -521,7 +525,7 @@ Write-Host 'INSTALLED SUCCESSFULLY' -ForegroundColor Green
 Write-Host "Installed at: $dest"
 Write-Host 'Steam > game Properties > General > Launch Options. Paste this line, then press Play:'
 Write-Host $launch -ForegroundColor Cyan
-Write-Host 'Select English or Chinese. Alt+Enter toggles fullscreen; F8 toggles game audio mute; F7 opens Save Transfer; F6 toggles skill favourites; Tab switches item sorting in Items and Equip.'
+Write-Host 'Select English or Chinese. F1 opens controls and settings; restoration is optional from the title screen; Alt+Enter toggles fullscreen; F8 toggles game audio mute; F7 opens Save Transfer; F6 toggles skill favourites; Tab switches item sorting in Items and Equip.'
 if($Interactive){try{Set-Clipboard -Value $launch;Write-Host 'The launch option has been copied to your clipboard.'}catch{Write-Host "The launch option is also saved in Steam Launch Option.txt."}}
 
 

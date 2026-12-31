@@ -19,3 +19,12 @@
 *.dll
 # Runtime ZIP is distributed through the release package, not main.
 vendor/mkxp-z/mkxp-z.windows.*.zip
+
+# Authorized, scoped restored-content bundle only (all other game data remains ignored).
+!/restored-content/Data/Items.rvdata2
+!/restored-content/Data/Armors.rvdata2
+!/restored-content/Data/MapInfos.rvdata2
+!/restored-content/Data/Map039.rvdata2
+!/restored-content/Data/Map254.rvdata2
+!/restored-content/Data/Map450.rvdata2
+!/restored-content/Data/Map453.rvdata2
