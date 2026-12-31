@@ -26,7 +26,7 @@ I recommend that you run this repo through an AI coding agent like codex or clau
 - Fixes the resolution switching, making the game behave like a modern window
 - Fixes steam overlay
 - Some QoL changes
-- Mod loader, we got custom outfits working for now
+- Mod loader, custom outfits changing sprites: [GRIMM MOD](https://github.com/lovecocaina34/cradle-of-nightmare-stutter-fix-patch/blob/6343d71a52d1dec830853a0a32e6121b367f6025/grimm.rar)
 
 **Side notes:**
 
